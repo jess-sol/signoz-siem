@@ -40,25 +40,67 @@ This document outlines the specification for a backend Rust application and a fr
 
 ### Core Technologies
 - **Framework**: Vue.js (latest stable version).
-- **State Management**: Pinia or Vuex.
+- **Styling**: Tailwind CSS with a shadcn/ui-inspired theme.
+- **UI Components**: A custom-built library of reusable Vue components.
+- **Iconography**: `lucide-vue-next` for icons.
 - **Routing**: Vue Router.
-- **HTTP Client**: Axios or Fetch API for connecting to the backend.
+- **State Management**: Pinia.
 
-### Features
-1.  **Authentication**:
-    *   A login page with username and password fields.
-    *   On successful login, store the authentication token (e.g., in `localStorage` or a cookie).
-    *   Redirect to the dashboard after login.
-    *   Implement route guards to protect dashboard and other authenticated routes.
-    *   A logout button to clear the token and redirect to the login page.
+### Design System & Theming
+The frontend will be built using a comprehensive design system inspired by the `lovable` project. All colors, spacing, and components should adhere to these standards.
 
-2.  **Dashboard**:
-    *   The main view after logging in.
-    *   Fetch and display data from the backend's `/api/dashboard` endpoint (which in turn gets data from Signoz via the backend SDK).
-    *   Display key metrics and visualizations from Signoz data.
+- **Theme**: Dark theme by default.
+- **Colors**: Defined via HSL variables in a global CSS file and exposed as semantic names in `tailwind.config.js`.
+  - `--background`: `210 30% 8%` (Primary app background)
+  - `--foreground`: `210 20% 92%` (Primary text color)
+  - `--card`: `210 25% 12%` (Card background)
+  - `--primary`: `335 55% 65%` (Accent color for buttons, links, highlights)
+  - `--secondary`: `210 20% 18%` (Secondary elements)
+  - `--muted-foreground`: `210 15% 60%` (Subtle text, placeholders)
+  - `--destructive`: `0 70% 55%` (Error states, delete buttons)
+  - `--warning`: `35 90% 60%` (Warning indicators)
+  - `--success`: `145 65% 50%` (Success states)
+  - `--border`: `210 20% 20%` (Borders for cards, inputs)
+- **Border Radius**: A consistent border radius (`--radius: 0.375rem`) will be used for all elements like cards, buttons, and inputs.
+- **Animations**: Subtle animations for components like accordions will be used.
 
-3.  **Case Management**:
-    *   A view to list all "cases" fetched from the backend (`/api/cases`).
-    *   Allow users to view details of a single case.
-    *   Provide an interface to update the status of a case or add notes.
-    *   Cases are created automatically by the backend based on Signoz alerts, so no "Create Case" button is needed in the UI.
+### Application Layout
+The application will use a consistent two-part layout:
+1.  **Sidebar (`AppSidebar.vue`)**:
+    *   A fixed vertical navigation bar on the left.
+    *   Contains links to all main pages (Dashboard, Cases, Alerts, Rules).
+    *   Uses `lucide-vue-next` icons for navigation links.
+    *   Has its own color scheme (`sidebar-background`, `sidebar-foreground`, etc.).
+2.  **Main Content Area**:
+    *   A header that displays the current page title.
+    *   A main content view where the routed page component is rendered.
+
+### UI Component Library (`src/components/ui`)
+A set of generic, reusable components must be created to ensure consistency. These components will be styled using Tailwind CSS and form the building blocks of all pages.
+- `Button.vue`: For all interactive actions.
+- `Card.vue`: The base component for all content containers, using named slots for header, content, and footer.
+- `Table.vue`: For displaying tabular data.
+- `Badge.vue`: For displaying status indicators.
+- `Input.vue`: For form fields.
+- `Alert.vue`: For displaying important messages.
+- And other components as needed, based on the `lovable/src/components/ui` directory.
+
+### Key Pages & Features
+1.  **Dashboard (`DashboardView.vue`)**:
+    *   The main landing page.
+    *   Displays a high-level overview of security metrics using `StatCard` components.
+    *   Features charts and graphs for visualizing event data over time.
+    *   The layout should be a grid of cards, similar to `lovable/src/pages/Dashboard.tsx`.
+
+2.  **Case Management (`CasesView.vue`)**:
+    *   Displays a list of security cases in a table.
+    *   The table should be built using the `Table.vue` component.
+    *   Users can click on a case to view its details.
+
+3.  **Alerts (`AlertsView.vue`)**:
+    *   Displays a list of active and recent alerts, also in a table.
+    *   Should include filtering and sorting capabilities.
+
+4.  **Rules (`RulesView.vue`)**:
+    *   Displays a list of detection rules.
+    *   Allows users to view rule details.

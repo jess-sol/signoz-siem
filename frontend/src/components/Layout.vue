@@ -7,96 +7,60 @@ import CasesIcon from './icons/CasesIcon.vue'
 </script>
 
 <template>
-  <div class="layout">
-    <aside class="sidebar">
-      <h1>Signoz SIEM</h1>
-      <nav>
-        <RouterLink to="/dashboard">
+  <div class="flex h-screen bg-gray-50">
+    <!-- Sidebar -->
+    <aside class="w-64 shrink-0 bg-gray-800 text-gray-300 flex flex-col">
+      <div class="h-16 flex items-center justify-center text-2xl font-semibold text-white border-b border-gray-700">
+        Signoz SIEM
+      </div>
+      <nav class="flex-grow p-4 space-y-2">
+        <RouterLink
+          to="/dashboard"
+          class="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-gray-700 hover:text-white transition-colors duration-200"
+          active-class="bg-gray-900 text-white"
+        >
           <DashboardIcon />
           <span>Dashboard</span>
         </RouterLink>
-        <RouterLink to="/alerts">
-          <AlertsIcon />
-          <span>Alerts</span>
-        </RouterLink>
-        <RouterLink to="/rules">
-          <RulesIcon />
-          <span>Rules</span>
-        </RouterLink>
-        <RouterLink to="/cases">
+        <RouterLink
+          to="/cases"
+          class="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-gray-700 hover:text-white transition-colors duration-200"
+          active-class="bg-gray-900 text-white"
+        >
           <CasesIcon />
           <span>Cases</span>
         </RouterLink>
+        <RouterLink
+          to="/alerts"
+          class="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-gray-700 hover:text-white transition-colors duration-200"
+          active-class="bg-gray-900 text-white"
+        >
+          <AlertsIcon />
+          <span>Alerts</span>
+        </RouterLink>
+        <RouterLink
+          to="/rules"
+          class="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-gray-700 hover:text-white transition-colors duration-200"
+          active-class="bg-gray-900 text-white"
+        >
+          <RulesIcon />
+          <span>Rules</span>
+        </RouterLink>
       </nav>
     </aside>
-    <main class="main-content">
-      <header class="top-bar">
-        <h2>{{ $route.name?.toString().charAt(0).toUpperCase() + $route.name?.toString().slice(1) }}</h2>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <!-- Top Bar -->
+      <header class="bg-white shadow-sm p-4 border-b border-gray-200">
+        <h2 class="text-xl font-semibold text-gray-800">
+          {{ $route.name?.toString().charAt(0).toUpperCase() + $route.name?.toString().slice(1) }}
+        </h2>
       </header>
-      <div class="content">
+      <!-- Content Area -->
+      <main class="p-6 flex-1 overflow-y-auto">
         <RouterView />
-      </div>
-    </main>
+      </main>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.layout {
-  display: flex;
-  height: 100vh;
-}
-
-.sidebar {
-  width: 250px;
-  background-color: #f4f4f4;
-  padding: 20px;
-  border-right: 1px solid #ddd;
-}
-
-.sidebar h1 {
-  font-size: 1.5rem;
-  margin-bottom: 20px;
-}
-
-.sidebar nav {
-  display: flex;
-  flex-direction: column;
-}
-
-.sidebar nav a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
-  text-decoration: none;
-  color: #333;
-  border-radius: 4px;
-  margin-bottom: 10px;
-}
-
-.sidebar nav a:hover {
-  background-color: #ddd;
-}
-
-.sidebar nav a.router-link-exact-active {
-  background-color: #007bff;
-  color: white;
-}
-
-.main-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.top-bar {
-  padding: 20px;
-  border-bottom: 1px solid #ddd;
-}
-
-.content {
-  padding: 20px;
-  flex: 1;
-  overflow-y: auto;
-}
-</style>

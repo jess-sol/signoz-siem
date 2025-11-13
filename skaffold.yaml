@@ -1,0 +1,31 @@
+apiVersion: skaffold/v2beta29
+kind: Config
+deploy:
+  kubectl:
+    manifests:
+      - manifests/*
+build:
+  artifacts:
+    - image: signoz-siem-frontend
+      context: frontend
+      docker:
+        dockerfile: Dockerfile.dev
+    - image: signoz-siem-backend
+      context: backend
+      docker:
+        dockerfile: Dockerfile.dev
+portForward:
+  - resourceType: service
+    resourceName: frontend
+    port: 5173
+    localPort: 5173
+    address: 0.0.0.0
+  - resourceType: service
+    resourceName: backend
+    port: 3000
+    localPort: 3000
+    address: 0.0.0.0
+  - resourceType: service
+    resourceName: postgres
+    port: 5432
+    localPort: 5432

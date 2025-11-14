@@ -9,4 +9,4 @@ RUN cargo build --release
 FROM debian:buster-slim as production-stage
 COPY --from=build-stage /app/target/release/backend /usr/local/bin/backend
 EXPOSE 8080
-CMD ["/usr/local/bin/backend"]
+CMD ["/usr/local/bin/backend", "serve"]

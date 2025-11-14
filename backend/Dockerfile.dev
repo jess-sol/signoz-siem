@@ -5,4 +5,4 @@ RUN cargo install cargo-watch
 COPY backend/ .
 COPY schemas/ /schemas
 EXPOSE 3000
-CMD ["cargo", "watch", "-x", "run"]
+CMD ["cargo", "watch", "-x", "run serve"]

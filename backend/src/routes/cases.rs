@@ -34,6 +34,8 @@ fn get_mock_cases() -> Vec<Case> {
             timeline: vec![
                 TimelineItem { id: 1, created_at: now - Duration::minutes(4), author: "SOC Alert".to_string(), content: "New IP detected: 198.51.100.1".to_string(), item_type: TimelineItemType::Event },
                 TimelineItem { id: 2, created_at: now - Duration::minutes(3), author: "Alice".to_string(), content: "IP does not belong to the user. Investigating.".to_string(), item_type: TimelineItemType::Comment },
+                TimelineItem { id: 3, created_at: now - Duration::minutes(2), author: "System".to_string(), content: "Severity changed from High to Critical".to_string(), item_type: TimelineItemType::Event },
+                TimelineItem { id: 4, created_at: now - Duration::minutes(1), author: "Alice".to_string(), content: "Escalating to Tier 2.".to_string(), item_type: TimelineItemType::Comment },
             ],
         },
         Case {

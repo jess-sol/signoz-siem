@@ -5,7 +5,7 @@ import { ShieldHalf, FileText, ShieldAlert, ListOrdered, Settings, UserCircle } 
 <template>
   <aside class="flex h-full w-64 flex-shrink-0 flex-col overflow-y-auto border-r border-border bg-card">
     <div class="flex flex-1 flex-col justify-between">
-      <nav class="flex flex-col space-y-2 p-4">
+      <nav class="flex flex-col">
         <router-link to="/" class="nav-link-header">
           <ShieldHalf class="h-5 w-5 text-primary" />
           <span class="font-bold">Signoz SIEM</span>
@@ -40,17 +40,18 @@ import { ShieldHalf, FileText, ShieldAlert, ListOrdered, Settings, UserCircle } 
 
 <style scoped>
 @reference "tailwindcss";
+@reference "../assets/main.css";
 
 .nav-link-header {
-  @apply flex items-center gap-2 text-lg; /* text-foreground; */
+  @apply flex items-center gap-2 p-3 text-lg text-foreground;
 }
 
 .nav-link {
-  @apply flex items-center gap-2 rounded-md py-2 text-sm font-medium transition-colors duration-200; /* text-muted-foreground hover:bg-secondary hover:text-foreground;*/
+  @apply flex items-center gap-2 p-3 text-sm font-medium transition-colors duration-200 text-muted-foreground hover:bg-secondary hover:text-foreground;
 }
 
-/*.nav-link.router-link-exact-active {
+.router-link-exact-active {
   @apply bg-secondary text-foreground;
-}*/
+}
 </style>
 

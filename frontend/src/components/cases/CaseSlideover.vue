@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useCaseStore } from '@/stores/cases'
 import { formatDistanceToNow } from 'date-fns'
+import { AlertTriangle } from 'lucide-vue-next'
 
 const caseStore = useCaseStore()
 const newComment = ref('')
@@ -49,27 +50,38 @@ const getTagClass = (tag: 'New' | 'High') => {
       </div>
       
       <!-- Timeline -->
-      <ul class="space-y-6">
-        <li v-for="item in caseStore.selectedCase.timeline" :key="item.id">
-          <!-- Comment Card -->
-          <div v-if="item.item_type === 'Comment'" class="flex gap-x-3">
-            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground">
-              <span>{{ item.author.charAt(0) }}</span>
-            </div>
-            <div class="flex-1 bg-secondary rounded-lg p-3">
-              <div class="flex items-center justify-between">
-                <span class="font-semibold text-sm">{{ item.author }}</span>
-                <span class="text-xs text-muted-foreground">{{ formatTimeAgo(item.created_at) }}</span>
+      <div class="relative my-4">
+        <div class="absolute left-14 top-0 h-full w-px bg-border"></div>
+        <div>
+          <template v-for="item in caseStore.selectedCase.timeline" :key="item.id">
+            <!-- Event -->
+            <div v-if="item.item_type !== 'Comment'" class="relative pl-14 right-0 py-2 first:pt-0 last:pb-0 flex items-center">
+              <div class="-translate-x-1/2">
+                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-secondary">
+                  <AlertTriangle class="h-5 w-5 text-warning" />
+                </div>
               </div>
-              <p class="text-sm mt-1">{{ item.content }}</p>
+              <div class="text-sm -ml-1">
+                <span>{{ item.content }}</span> - <span class="text-muted-foreground">{{ formatTimeAgo(item.created_at) }}</span>
+              </div>
             </div>
-          </div>
-          <!-- Event Text -->
-          <div v-else class="text-center text-xs text-muted-foreground italic">
-            {{ item.content }} - {{ formatTimeAgo(item.created_at) }}
-          </div>
-        </li>
-      </ul>
+
+            <!-- Comment -->
+            <div v-if="item.item_type === 'Comment'" class="relative pl-10 py-3 first:pt-0 last:pb-0">
+              <div class="absolute top-2 left-4 -translate-x-1/2">
+                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-sm">{{ item.author.charAt(0) }}</span>
+              </div>
+              <div class="bg-card rounded-lg p-3">
+                <div class="flex items-baseline justify-between">
+                  <span class="font-semibold">{{ item.author }}</span>
+                  <span class="text-xs text-muted-foreground">{{ formatTimeAgo(item.created_at) }}</span>
+                </div>
+                <p class="text-sm mt-1">{{ item.content }}</p>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
     </div>
   </div>
 </template>

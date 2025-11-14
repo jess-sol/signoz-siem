@@ -67,6 +67,17 @@ export const useCaseStore = defineStore('cases', {
         if (data.timeline) {
             data.timeline.sort((a: TimelineItem, b: TimelineItem) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
         }
+        // NOTE: This is a temporary mock for demonstration purposes
+        if (id === 1 && data.timeline.length > 1) {
+          const mockEvent: TimelineItem = {
+            id: Date.now(),
+            type: 'Event',
+            content: 'Severity changed from High to Critical',
+            author: 'System',
+            created_at: new Date(new Date(data.timeline[0].created_at).getTime() + 1000).toISOString(),
+          }
+          data.timeline.splice(1, 0, mockEvent)
+        }
         this.selectedCase = data
       } catch (error) {
         this.error = `Failed to fetch case ${id}`

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col bg-card text-card-foreground rounded-lg border border-border shadow-sm p-4 sm:p-6">
+  <div class="flex flex-col bg-card text-card-foreground border border-border shadow-sm">
     <header v-if="$slots.header">
       <slot name="header" />
     </header>

@@ -3,6 +3,7 @@ use tower_http::cors::{Any, CorsLayer};
 use std::env;
 
 mod routes;
+mod models;
 
 #[tokio::main]
 async fn main() {

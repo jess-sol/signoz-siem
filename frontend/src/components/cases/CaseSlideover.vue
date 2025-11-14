@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { useCaseStore } from '@/stores/cases'
 import { formatDistanceToNow } from 'date-fns'
-import { AlertTriangle, Clock, FileText, Send } from 'lucide-vue-next'
+import { AlertTriangle, AlertCircle, Clock, FileText, Send } from 'lucide-vue-next'
 import type { AlertTag } from '@/stores/cases'
 
 const caseStore = useCaseStore()
@@ -54,9 +54,8 @@ const getAlertTagClass = (tag: AlertTag) => {
     </div>
 
     <!-- Discussion Area -->
-    <div class="border-t border-border px-8 pt-6 flex-1 flex flex-col gap-y-4 overflow-y-auto">
+    <div class="border-t border-border px-8 pt-6 flex-1 flex flex-col gap-y-6 overflow-y-auto">
       <!-- Comment Form -->
-      <div>
         <div class="flex items-end w-full rounded-md border border-border bg-secondary focus-within:ring-1 focus-within:ring-primary focus-within:border-primary transition-all duration-200">
           <textarea
             v-model="newComment"
@@ -64,17 +63,21 @@ const getAlertTagClass = (tag: AlertTag) => {
             :rows="isCommentBoxFocused || newComment.length > 0 ? 3 : 1"
             @focus="isCommentBoxFocused = true"
             @blur="isCommentBoxFocused = false"
-            class="w-full bg-transparent p-2 text-sm resize-none focus:outline-none transition-all duration-200"
+            class="w-full bg-transparent p-3 text-sm resize-none focus:outline-none transition-all duration-200"
             placeholder="Add a comment..."
           ></textarea>
-          <button @click="handleAddComment" class="p-2 border-l border-border text-muted-foreground hover:text-foreground self-stretch flex items-center">
+          <button
+            @click="handleAddComment"
+            class="p-2 border-l border-border self-stretch flex items-center transition-colors"
+            :class="{ 'bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer': newComment.trim(), 'text-muted-foreground': !newComment.trim() }"
+            :disabled="!newComment.trim()"
+          >
             <Send class="h-5 w-5" />
           </button>
         </div>
-      </div>
 
       <!-- Timeline -->
-      <div class="relative my-4">
+      <div class="relative">
         <div>
           <template v-for="(item, index) in caseStore.selectedCase.timeline" :key="item.id">
             <div class="timeline-item relative py-2 first:pt-0 last:pb-0">
@@ -97,10 +100,10 @@ const getAlertTagClass = (tag: AlertTag) => {
               </div>
               <div v-else class="pl-14 relative flex items-start">
                 <div class="ml-px -translate-x-1/2">
-                  <div class="flex h-8 w-8 items-center justify-center rounded-full bg-secondary">
-                    <AlertTriangle v-if="item.item_type === 'Alert'" class="h-5 w-5 text-warning" />
+                  <div class="grid h-9 w-9 place-items-center rounded-full bg-secondary">
+                    <AlertCircle v-if="item.item_type === 'Alert'" class="mt-px h-5 w-5 text-destructive" />
                     <FileText v-else-if="item.item_type === 'Analysis'" class="h-5 w-5 text-muted-foreground" />
-                    <AlertTriangle v-else class="h-5 w-5" />
+                    <AlertTriangle v-else class="h-5 w-5 -mt-px" />
                   </div>
                 </div>
                 <div class="w-full -ml-1">

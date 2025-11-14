@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import StatCard from '@/components/StatCard.vue'
-import LineChart from '@/components/charts/LineChart.vue'
+import HomeChart from '@/components/home/HomeChart.vue'
+import Card from '@/components/ui/Card.vue'
+
 
 const recentEvents = [
   {
@@ -26,33 +28,25 @@ const severityClasses = {
   medium: 'bg-primary/20 text-primary',
 }
 
-const eventVolumeData = {
-  labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July'],
-  datasets: [
-    {
-      label: 'Event Volume',
-      borderColor: 'hsl(var(--primary))',
-      borderWidth: 2,
-      data: [65, 59, 80, 81, 56, 55, 40],
-      tension: 0.4,
-      pointRadius: 0,
-    },
-  ],
-}
+const eventVolumeData = [
+  { name: 'January', total: 65 },
+  { name: 'February', total: 59 },
+  { name: 'March', total: 80 },
+  { name: 'April', total: 81 },
+  { name: 'May', total: 56 },
+  { name: 'June', total: 55 },
+  { name: 'July', total: 40 },
+]
 
-const alertTrendsData = {
-  labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July'],
-  datasets: [
-    {
-      label: 'Alert Trends',
-      borderColor: 'hsl(var(--warning))',
-      borderWidth: 2,
-      data: [28, 48, 40, 19, 86, 27, 90],
-      tension: 0.4,
-      pointRadius: 0,
-    },
-  ],
-}
+const alertTrendsData = [
+  { name: 'January', total: 28 },
+  { name: 'February', total: 48 },
+  { name: 'March', total: 40 },
+  { name: 'April', total: 19 },
+  { name: 'May', total: 86 },
+  { name: 'June', total: 27 },
+  { name: 'July', total: 90 },
+]
 </script>
 
 <template>
@@ -64,28 +58,29 @@ const alertTrendsData = {
     <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <StatCard title="Total Events" value="1,234,567" subtext="+20.1% from last month" icon="i-lucide-activity" />
       <StatCard title="Active Alerts" value="57" subtext="+180.1% from last month" icon="i-lucide-alert-triangle" icon-class="text-warning" />
-      <StatCard title="Open Cases" value="12" subtext="+19% from last month" icon="i-lucide-file-text" icon-class="text-primary" />
+      <StatCard title="Open Cases" value="12" subtext="+19% from last month" icon="i-lucide-file-text" icon-class="text-accent" />
       <StatCard title="Resolved Cases" value="23" subtext="+201 since last hour" icon="i-lucide-check-circle" icon-class="text-success" />
     </div>
-    <div class="grid gap-4 md:grid-cols-2">
-      <NuxtCard>
+    <div class="grid grid-cols-2 gap-4">
+      <Card>
         <template #header>
-          <h3 class="text-base font-semibold">Event Volume</h3>
+          <h3 class="text-base font-semibold">
+            Event Volume
+          </h3>
         </template>
-        <div class="h-64">
-          <LineChart :chart-data="eventVolumeData" />
-        </div>
-      </NuxtCard>
-      <NuxtCard>
+        <HomeChart :data="eventVolumeData" />
+      </Card>
+      <Card>
         <template #header>
-          <h3 class="text-base font-semibold">Alert Trends</h3>
+          <h3 class="text-base font-semibold">
+            Alert Trends
+          </h3>
         </template>
-        <div class="h-64">
-          <LineChart :chart-data="alertTrendsData" />
-        </div>
-      </NuxtCard>
+        <HomeChart :data="alertTrendsData" />
+      </Card>
     </div>
-    <NuxtCard>
+
+    <Card class="rounded-sm">
       <template #header>
         <h3 class="text-base font-semibold">Recent Critical Events</h3>
       </template>
@@ -98,6 +93,6 @@ const alertTrendsData = {
           <div :class="['rounded-full px-2 py-0.5 text-xs', severityClasses[event.severity]]">{{ event.severity }}</div>
         </li>
       </ul>
-    </NuxtCard>
+    </Card>
   </div>
 </template>

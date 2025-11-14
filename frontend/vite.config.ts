@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [
     vue(),
     ui({
-      prefix: 'Nuxt'
+      prefix: 'Nuxt',
     })
   ],
   resolve: {

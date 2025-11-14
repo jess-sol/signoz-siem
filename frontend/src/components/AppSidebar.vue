@@ -27,7 +27,7 @@ const links = ref([
 
 <template>
   <aside
-    class="flex h-screen w-64 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar px-5 py-8"
+    class="flex h-full w-64 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar px-5 py-8"
   >
     <div class="mt-6 flex flex-1 flex-col justify-between">
       <nav class="-mx-3 space-y-6">

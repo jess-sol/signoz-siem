@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Card from '@/components/ui/Card.vue'
 
 const props = defineProps({
   title: String,
@@ -10,16 +11,16 @@ const props = defineProps({
 </script>
 
 <template>
-  <NuxtCard class="bg-card">
+  <Card class="bg-card rounded-sm">
     <template #header>
-      <div class="flex flex-row items-center justify-between space-y-0 pb-2">
-        <h3 class="text-sm font-medium">{{ title }}</h3>
-        <NuxtIcon :name="icon" :class="['h-4 w-4 text-muted-foreground', iconClass]" />
+      <div class="flex flex-row items-center justify-between space-y-0">
+        <h3 class="text-md font-medium">{{ title }}</h3>
+        <NuxtIcon :name="icon" :class="['h-4 w-4', iconClass || 'text-muted-foreground']" />
       </div>
     </template>
     <div>
       <div class="text-2xl font-bold">{{ value }}</div>
       <p class="text-xs text-muted-foreground">{{ subtext }}</p>
     </div>
-  </NuxtCard>
+  </Card>
 </template>

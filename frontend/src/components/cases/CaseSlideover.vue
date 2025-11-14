@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useCaseStore } from '@/stores/cases'
 import { formatDistanceToNow } from 'date-fns'
@@ -25,6 +25,23 @@ watch(() => route.params.id, fetchCase)
 const closeSlideover = () => {
   router.push('/cases')
 }
+
+const handleKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape') {
+    closeSlideover()
+  }
+}
+
+onMounted(() => {
+  fetchCase()
+  window.addEventListener('keydown', handleKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown)
+})
+
+watch(() => route.params.id, fetchCase)
 
 const formatTimeAgo = (dateString: string) => {
   if (!dateString) return ''

@@ -51,11 +51,11 @@ const formatTimeAgo = (dateString: string) => {
     <div v-if="caseStore.loading && !caseStore.cases.length" class="mt-4">Loading cases...</div>
     <div v-else-if="caseStore.error" class="mt-4 text-destructive">{{ caseStore.error }}</div>
     <ul v-else class="mt-4 space-y-4">
-      <li v-for="c in caseStore.cases" :key="c.id" @click="handleCaseClick(c.id)" class="p-4 border rounded-lg bg-card hover:bg-secondary transition-colors duration-200 cursor-pointer">
+      <li v-for="c in caseStore.cases" :key="c.id" @click="handleCaseClick(c.id)" class="p-4 border rounded-lg card hover:bg-secondary transition-colors duration-200 cursor-pointer">
         <div class="flex justify-between items-start">
           <div>
             <div class="flex items-center gap-x-4 mb-2">
-              <span class="font-mono text-sm text-accent-DEFAULT">{{ formatCaseId(c.id) }}</span>
+              <span class="font-mono text-sm text-accent">{{ formatCaseId(c.id) }}</span>
               <span
                 class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full"
                 :class="statusColor(c.status)"
@@ -74,7 +74,7 @@ const formatTimeAgo = (dateString: string) => {
           </div>
         </div>
         <div class="flex items-center space-x-4 text-xs text-muted-foreground mt-3">
-          <span class="flex items-center gap-x-1.5" :class="{ 'text-accent-DEFAULT italic text-muted-foreground': !c.owner }">
+          <span class="flex items-center gap-x-1.5" :class="{ 'text-accent italic text-muted-foreground': !c.owner }">
             <User class="h-4 w-4" />
             <span>{{ c.owner || 'Unassigned' }}</span>
           </span>
@@ -99,7 +99,7 @@ const formatTimeAgo = (dateString: string) => {
       <!-- Backdrop -->
       <div class="absolute inset-0 bg-black/50" @click="isSlideoverOpen = false"></div>
       <!-- Panel -->
-      <div class="absolute top-0 right-0 h-full bg-card w-full max-w-4xl shadow-xl">
+      <div class="absolute top-0 right-0 h-full bg-card w-full max-w-4xl shadow-xl container">
         <button @click="isSlideoverOpen = false" class="absolute top-4 right-4 text-muted-foreground hover:text-foreground">
           &times;
         </button>

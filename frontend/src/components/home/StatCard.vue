@@ -11,7 +11,7 @@ const props = defineProps({
 </script>
 
 <template>
-  <Card class="bg-card rounded-sm">
+  <Card class="rounded-sm">
     <template #header>
       <div class="flex flex-row items-center justify-between space-y-0">
         <h3 class="text-md font-medium">{{ title }}</h3>

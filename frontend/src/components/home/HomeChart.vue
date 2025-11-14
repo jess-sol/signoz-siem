@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { VisXYContainer, VisLine, VisAxis } from '@unovis/vue'
+import { Axis } from '@unovis/ts'
+import { timeFormat } from 'd3-time-format'
 
 defineProps<{
-  data: { name: string, total: number }[]
+  data: { name: Date, total: number }[]
 }>()
+
+const tickFormat = (date: Date) => timeFormat('%b')(date)
 </script>
 
 <template>
@@ -14,7 +18,7 @@ defineProps<{
     :y="(d: any) => d.total"
   >
     <VisLine :x="(d: any) => d.name" :y="(d: any) => d.total" />
-    <VisAxis type="x" />
+    <VisAxis type="x" :tick-format="tickFormat" />
     <VisAxis type="y" />
   </VisXYContainer>
 </template>

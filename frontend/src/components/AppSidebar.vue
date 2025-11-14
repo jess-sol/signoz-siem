@@ -22,6 +22,17 @@
           <span>Rules</span>
         </router-link>
       </nav>
+
+      <div>
+        <router-link to="/settings" class="nav-link">
+          <NuxtIcon name="i-lucide-settings" class="h-5 w-5" aria-hidden="true" />
+          <span>Settings</span>
+        </router-link>
+        <router-link to="/account" class="nav-link">
+          <NuxtIcon name="i-lucide-user-circle" class="h-5 w-5" aria-hidden="true" />
+          <span>Account</span>
+        </router-link>
+      </div>
     </div>
   </aside>
 </template>
@@ -39,7 +50,7 @@ aside {
 }
 
 .nav-link {
-  @apply flex transform items-center py-4 px-8 transition-colors duration-300; /*hover:bg-sidebar-accent hover:text-sidebar-accent-foreground;*/
+  @apply flex transform items-center py-3 px-8 transition-colors duration-300; /*hover:bg-sidebar-accent hover:text-sidebar-accent-foreground;*/
   color: hsl(210 20% 92%);
   background-color: var(--ui-sidebar-bg);
   /*background-color: hsl(210 25% 14%);*/

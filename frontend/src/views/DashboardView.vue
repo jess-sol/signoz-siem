@@ -29,23 +29,33 @@ const severityClasses = {
 }
 
 const eventVolumeData = [
-  { name: 'January', total: 65 },
-  { name: 'February', total: 59 },
-  { name: 'March', total: 80 },
-  { name: 'April', total: 81 },
-  { name: 'May', total: 56 },
-  { name: 'June', total: 55 },
-  { name: 'July', total: 40 },
+  { name: new Date('2023-01-01'), total: 65 },
+  { name: new Date('2023-02-01'), total: 59 },
+  { name: new Date('2023-03-01'), total: 80 },
+  { name: new Date('2023-04-01'), total: 81 },
+  { name: new Date('2023-05-01'), total: 56 },
+  { name: new Date('2023-06-01'), total: 55 },
+  { name: new Date('2023-07-01'), total: 40 },
+  { name: new Date('2023-08-01'), total: 62 },
+  { name: new Date('2023-09-01'), total: 75 },
+  { name: new Date('2023-10-01'), total: 90 },
+  { name: new Date('2023-11-01'), total: 85 },
+  { name: new Date('2023-12-01'), total: 105 },
 ]
 
 const alertTrendsData = [
-  { name: 'January', total: 28 },
-  { name: 'February', total: 48 },
-  { name: 'March', total: 40 },
-  { name: 'April', total: 19 },
-  { name: 'May', total: 86 },
-  { name: 'June', total: 27 },
-  { name: 'July', total: 90 },
+  { name: new Date('2023-01-01'), total: 28 },
+  { name: new Date('2023-02-01'), total: 48 },
+  { name: new Date('2023-03-01'), total: 40 },
+  { name: new Date('2023-04-01'), total: 19 },
+  { name: new Date('2023-05-01'), total: 86 },
+  { name: new Date('2023-06-01'), total: 27 },
+  { name: new Date('2023-07-01'), total: 90 },
+  { name: new Date('2023-08-01'), total: 45 },
+  { name: new Date('2023-09-01'), total: 60 },
+  { name: new Date('2023-10-01'), total: 78 },
+  { name: new Date('2023-11-01'), total: 55 },
+  { name: new Date('2023-12-01'), total: 95 },
 ]
 </script>
 
@@ -64,7 +74,7 @@ const alertTrendsData = [
     <div class="grid grid-cols-2 gap-4">
       <Card>
         <template #header>
-          <h3 class="text-base font-semibold">
+          <h3 class="text-xl font-semibold">
             Event Volume
           </h3>
         </template>
@@ -72,7 +82,7 @@ const alertTrendsData = [
       </Card>
       <Card>
         <template #header>
-          <h3 class="text-base font-semibold">
+          <h3 class="text-xl font-semibold">
             Alert Trends
           </h3>
         </template>

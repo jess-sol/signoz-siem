@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// TODO: Replace span with a proper icon component from lucide-vue-next
+import { ShieldHalf, FileText, ShieldAlert, ListOrdered, Settings, UserCircle } from 'lucide-vue-next'
 </script>
 
 <template>
@@ -7,30 +7,30 @@
     <div class="flex flex-1 flex-col justify-between">
       <nav class="flex flex-col space-y-2 p-4">
         <router-link to="/" class="nav-link-header">
-          <span class="h-5 w-5 text-primary">[S]</span>
+          <ShieldHalf class="h-5 w-5 text-primary" />
           <span class="font-bold">Signoz SIEM</span>
         </router-link>
         <router-link to="/cases" class="nav-link">
-          <span class="h-5 w-5">[C]</span>
+          <FileText class="h-5 w-5" />
           <span>Cases</span>
         </router-link>
         <router-link to="/alerts" class="nav-link">
-          <span class="h-5 w-5">[A]</span>
+          <ShieldAlert class="h-5 w-5" />
           <span>Alerts</span>
         </router-link>
         <router-link to="/rules" class="nav-link">
-          <span class="h-5 w-5">[R]</span>
+          <ListOrdered class="h-5 w-5" />
           <span>Rules</span>
         </router-link>
       </nav>
 
       <div class="p-4">
         <router-link to="/settings" class="nav-link">
-          <span class="h-5 w-5">[S]</span>
+          <Settings class="h-5 w-5" />
           <span>Settings</span>
         </router-link>
         <router-link to="/account" class="nav-link">
-          <span class="h-5 w-5">[A]</span>
+          <UserCircle class="h-5 w-5" />
           <span>Account</span>
         </router-link>
       </div>
@@ -38,17 +38,19 @@
   </aside>
 </template>
 
-<style lang="postcss" scoped>
+<style scoped>
+@reference "tailwindcss";
+
 .nav-link-header {
-  @apply flex items-center gap-2 px-4 py-2 text-lg text-foreground;
+  @apply flex items-center gap-2 text-lg; /* text-foreground; */
 }
 
 .nav-link {
-  @apply flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:bg-secondary hover:text-foreground;
+  @apply flex items-center gap-2 rounded-md py-2 text-sm font-medium transition-colors duration-200; /* text-muted-foreground hover:bg-secondary hover:text-foreground;*/
 }
 
-.nav-link.router-link-exact-active {
+/*.nav-link.router-link-exact-active {
   @apply bg-secondary text-foreground;
-}
+}*/
 </style>
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { User, Clock, RefreshCw, MessageSquare } from 'lucide-vue-next'
 import { useCaseStore, type Case, type CaseStatus, type CasePriority } from '@/stores/cases'
 import { formatDistanceToNow } from 'date-fns'
 import CaseSlideover from '@/components/cases/CaseSlideover.vue'
@@ -72,17 +73,21 @@ const formatTimeAgo = (dateString: string) => {
             <p class="text-sm text-muted-foreground mt-1">{{ c.description }}</p>
           </div>
         </div>
-        <div class="flex items-center space-x-4 text-xs text-muted mt-3">
+        <div class="flex items-center space-x-4 text-xs text-muted-foreground mt-3">
           <span class="flex items-center gap-x-1.5" :class="{ 'text-accent-DEFAULT italic text-muted-foreground': !c.owner }">
+            <User class="h-4 w-4" />
             <span>{{ c.owner || 'Unassigned' }}</span>
           </span>
           <span class="flex items-center gap-x-1.5">
+            <Clock class="h-4 w-4" />
             <span>{{ formatTimeAgo(c.created_at) }}</span>
           </span>
           <span class="flex items-center gap-x-1.5">
+            <RefreshCw class="h-4 w-4" />
             <span>{{ formatTimeAgo(c.updated_at) }}</span>
           </span>
           <span class="flex items-center gap-x-1.5">
+            <MessageSquare class="h-4 w-4" />
             <span>{{ c.comments_count }}</span>
           </span>
         </div>

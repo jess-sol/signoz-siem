@@ -35,13 +35,13 @@ const severityClasses: { [key: string]: string } = {
     </div>
     <div v-if="loading">Loading...</div>
     <template v-else>
-      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mx-4">
         <StatCard title="Total Events" :value="stats.totalEvents.value" :subtext="stats.totalEvents.subtext" icon="i-lucide-activity" />
         <StatCard title="Active Alerts" :value="stats.activeAlerts.value" :subtext="stats.activeAlerts.subtext" icon="i-lucide-alert-triangle" icon-class="text-warning" />
         <StatCard title="Open Cases" :value="stats.openCases.value" :subtext="stats.openCases.subtext" icon="i-lucide-file-text" icon-class="text-accent-DEFAULT" />
         <StatCard title="Resolved Cases" :value="stats.resolvedCases.value" :subtext="stats.resolvedCases.subtext" icon="i-lucide-check-circle" icon-class="text-success" />
       </div>
-      <div class="grid grid-cols-2 gap-4">
+      <div class="grid grid-cols-2 gap-4 mx-4">
         <Card>
           <template #header>
             <h3 class="text-xl font-semibold">
@@ -60,7 +60,7 @@ const severityClasses: { [key: string]: string } = {
         </Card>
       </div>
 
-      <Card class="rounded-sm">
+      <Card class="rounded-sm mx-4">
         <template #header>
           <h3 class="text-base font-semibold">Recent Critical Events</h3>
         </template>

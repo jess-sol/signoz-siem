@@ -8,7 +8,7 @@ use axum::{
 use chrono::{Duration, Utc};
 use serde::Deserialize;
 
-use crate::models::case::{Case, CasePriority, CaseStatus, TimelineItem, TimelineItemType};
+use crate::models::case::{Case, CasePriority, CaseStatus, TimelineItem, TimelineItemType, AlertTag};
 
 pub fn create_router() -> Router {
     Router::new()
@@ -32,10 +32,28 @@ fn get_mock_cases() -> Vec<Case> {
             owner: Some("Alice".to_string()),
             comments_count: 5,
             timeline: vec![
-                TimelineItem { id: 1, created_at: now - Duration::minutes(4), author: "SOC Alert".to_string(), content: "New IP detected: 198.51.100.1".to_string(), item_type: TimelineItemType::Event },
-                TimelineItem { id: 2, created_at: now - Duration::minutes(3), author: "Alice".to_string(), content: "IP does not belong to the user. Investigating.".to_string(), item_type: TimelineItemType::Comment },
-                TimelineItem { id: 3, created_at: now - Duration::minutes(2), author: "System".to_string(), content: "Severity changed from High to Critical".to_string(), item_type: TimelineItemType::Event },
-                TimelineItem { id: 4, created_at: now - Duration::minutes(1), author: "Alice".to_string(), content: "Escalating to Tier 2.".to_string(), item_type: TimelineItemType::Comment },
+                TimelineItem {
+                    id: 1,
+                    created_at: now - Duration::minutes(10),
+                    author: "Analyst".to_string(),
+                    content: "Ran threat intelligence query".to_string(),
+                    item_type: TimelineItemType::Analysis,
+                    alert_id: None,
+                    tags: None,
+                },
+                TimelineItem {
+                    id: 2,
+                    created_at: now - Duration::minutes(8),
+                    author: "Loki".to_string(),
+                    content: "New alert received from Loki".to_string(),
+                    item_type: TimelineItemType::Alert,
+                    alert_id: Some("ALT-001".to_string()),
+                    tags: Some(vec![AlertTag::Critical, AlertTag::High]),
+                },
+                TimelineItem { id: 3, created_at: now - Duration::minutes(4), author: "SOC Alert".to_string(), content: "New IP detected: 198.51.100.1".to_string(), item_type: TimelineItemType::Event, alert_id: None, tags: None },
+                TimelineItem { id: 4, created_at: now - Duration::minutes(3), author: "Alice".to_string(), content: "IP does not belong to the user. Investigating.".to_string(), item_type: TimelineItemType::Comment, alert_id: None, tags: None },
+                TimelineItem { id: 5, created_at: now - Duration::minutes(2), author: "System".to_string(), content: "Severity changed from High to Critical".to_string(), item_type: TimelineItemType::Event, alert_id: None, tags: None },
+                TimelineItem { id: 6, created_at: now - Duration::minutes(1), author: "Alice".to_string(), content: "Escalating to Tier 2.".to_string(), item_type: TimelineItemType::Comment, alert_id: None, tags: None },
             ],
         },
         Case {
@@ -86,6 +104,8 @@ async fn add_comment(Path(_id): Path<u32>, Json(payload): Json<AddCommentPayload
         author: payload.author,
         content: payload.content,
         item_type: TimelineItemType::Comment,
+        alert_id: None,
+        tags: None,
     };
     (StatusCode::CREATED, Json(new_comment))
 }

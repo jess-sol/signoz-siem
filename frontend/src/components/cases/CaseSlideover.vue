@@ -2,10 +2,12 @@
 import { ref } from 'vue'
 import { useCaseStore } from '@/stores/cases'
 import { formatDistanceToNow } from 'date-fns'
-import { AlertTriangle } from 'lucide-vue-next'
+import { AlertTriangle, Clock, FileText, Send } from 'lucide-vue-next'
+import type { AlertTag } from '@/stores/cases'
 
 const caseStore = useCaseStore()
 const newComment = ref('')
+const isCommentBoxFocused = ref(false)
 
 const formatTimeAgo = (dateString: string) => {
   if (!dateString) return ''
@@ -16,11 +18,22 @@ const handleAddComment = () => {
   if (newComment.value.trim() && caseStore.selectedCase) {
     caseStore.addComment(caseStore.selectedCase.id, newComment.value.trim())
     newComment.value = ''
+    isCommentBoxFocused.value = false
   }
 }
 
 const getTagClass = (tag: 'New' | 'High') => {
   return tag === 'New' ? 'bg-primary/20 text-primary' : 'bg-warning/20 text-warning'
+}
+
+const getAlertTagClass = (tag: AlertTag) => {
+  switch (tag) {
+    case 'Critical': return 'bg-destructive/20 text-destructive'
+    case 'High': return 'bg-warning/20 text-warning'
+    case 'Medium': return 'bg-yellow-500/20 text-yellow-500'
+    case 'Low': return 'bg-blue-500/20 text-blue-500'
+    default: return 'bg-secondary'
+  }
 }
 
 </script>
@@ -45,17 +58,28 @@ const getTagClass = (tag: 'New' | 'High') => {
       <h3 class="text-lg font-semibold">Discussion</h3>
 
       <!-- Comment Form -->
-      <div class="mt-4">
-        <textarea v-model="newComment" @keydown.enter.shift.exact.prevent="handleAddComment" rows="3" class="w-full bg-secondary border border-border rounded-md p-2 text-sm" placeholder="Add a comment..."></textarea>
-        <button @click="handleAddComment" class="mt-2 px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-semibold">Add Comment</button>
+      <div class="mt-4 flex items-end">
+        <textarea
+          v-model="newComment"
+          @keydown.enter.shift.exact.prevent="handleAddComment"
+          :rows="isCommentBoxFocused || newComment.length > 0 ? 3 : 1"
+          @focus="isCommentBoxFocused = true"
+          @blur="isCommentBoxFocused = false"
+          class="w-full bg-secondary border border-border rounded-l-md p-2 text-sm resize-none focus:ring-0 focus:border-border transition-all duration-200"
+          placeholder="Add a comment..."
+        ></textarea>
+        <button @click="handleAddComment" class="p-2 bg-primary text-primary-foreground rounded-r-md border border-primary hover:bg-primary/90 -ml-px self-stretch flex items-center">
+          <Send class="h-5 w-5" />
+        </button>
       </div>
 
       <!-- Timeline -->
       <div class="relative my-4">
-        <div class="absolute left-14 top-0 h-full w-px bg-border"></div>
         <div>
-          <template v-for="item in caseStore.selectedCase.timeline" :key="item.id">
-            <div class="py-2 first:pt-0 last:pb-0">
+          <template v-for="(item, index) in caseStore.selectedCase.timeline" :key="item.id">
+            <div class="timeline-item relative py-2 first:pt-0 last:pb-0">
+              <div class="line"></div>
+
               <div v-if="item.item_type === 'Comment'" class="relative pl-10">
                 <div class="absolute top-2 left-4 -translate-x-1/2">
                   <span class="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-sm">{{ item.author.charAt(0) }}</span>
@@ -63,19 +87,41 @@ const getTagClass = (tag: 'New' | 'High') => {
                 <div class="bg-card border border-border rounded-lg p-3">
                   <div class="flex items-baseline justify-between">
                     <span class="font-semibold">{{ item.author }}</span>
-                    <span class="text-xs text-muted-foreground">{{ formatTimeAgo(item.created_at) }}</span>
+                    <div class="flex items-center text-xs text-muted-foreground">
+                      <Clock class="h-3 w-3 mr-1" />
+                      <span>{{ formatTimeAgo(item.created_at) }}</span>
+                    </div>
                   </div>
                   <p class="text-sm mt-1">{{ item.content }}</p>
                 </div>
               </div>
-              <div v-else class="pl-14 relative flex items-center">
+              <div v-else class="pl-14 relative flex items-start">
                 <div class="ml-px -translate-x-1/2">
                   <div class="flex h-8 w-8 items-center justify-center rounded-full bg-secondary">
-                    <AlertTriangle class="h-5 w-5 text-warning" />
+                    <AlertTriangle v-if="item.item_type === 'Alert'" class="h-5 w-5 text-warning" />
+                    <FileText v-else-if="item.item_type === 'Analysis'" class="h-5 w-5 text-muted-foreground" />
+                    <AlertTriangle v-else class="h-5 w-5" />
                   </div>
                 </div>
-                <div class="text-sm -ml-1">
-                  <span>{{ item.content }}</span> - <span class="text-muted-foreground">{{ formatTimeAgo(item.created_at) }}</span>
+                <div class="w-full -ml-1">
+                  <div class="flex items-center gap-x-2 text-xs text-muted-foreground flex-wrap">
+                    <span class="font-semibold text-foreground">{{ item.author }}</span>
+                    <template v-if="item.item_type === 'Alert'">
+                      <span>·</span>
+                      <span class="font-mono text-sm text-accent">{{ item.alert_id }}</span>
+                      <span
+                        v-for="tag in item.tags"
+                        :key="tag"
+                        :class="getAlertTagClass(tag)"
+                        class="inline-block px-2 py-0.5 font-semibold rounded-full text-xs"
+                      >
+                        {{ tag }}
+                      </span>
+                    </template>
+                    <span>·</span>
+                    <span>{{ formatTimeAgo(item.created_at) }}</span>
+                  </div>
+                  <p class="text-sm mt-1 text-foreground">{{ item.content }}</p>
                 </div>
               </div>
             </div>
@@ -85,3 +131,19 @@ const getTagClass = (tag: 'New' | 'High') => {
     </div>
   </div>
 </template>
+
+<style>
+@reference "../../assets/main.css";
+
+.line {
+  @apply h-full absolute left-14 top-0 w-px bg-border;
+}
+
+.timeline-item:first-child .line {
+  @apply top-1/2 h-1/2;
+}
+
+.timeline-item:last-child .line {
+  @apply h-1/2;
+}
+</style>

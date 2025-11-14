@@ -21,6 +21,16 @@ pub enum CasePriority {
 pub enum TimelineItemType {
     Comment,
     Event,
+    Alert,
+    Analysis,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+pub enum AlertTag {
+    Critical,
+    High,
+    Medium,
+    Low,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -30,6 +40,10 @@ pub struct TimelineItem {
     pub author: String,
     pub content: String,
     pub item_type: TimelineItemType,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub alert_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tags: Option<Vec<AlertTag>>,
 }
 
 #[derive(Serialize, Clone)]

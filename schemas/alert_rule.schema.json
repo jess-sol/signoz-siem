@@ -1,5 +1,5 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Security Alert Rule for SigNoz",
   "description": "A schema for defining a security detection rule that uses a SigNoz v5 query.",
   "type": "object",

@@ -70,9 +70,9 @@ async fn test_import_rules_invalid_schema() {
     let server = TestServer::new(app).unwrap();
 
     let invalid_rule_yaml = r#"
-name: "Missing required fields rule"
-query: "SELECT * FROM logs"
-# Missing 'id', 'version', 'description', etc.
+rule_name: "missing_required_fields"
+rule_description: "This rule is missing several required fields."
+# Missing rule_type, severity, maturity, query_type, minimum_window, and query
 "#;
 
     let response = server

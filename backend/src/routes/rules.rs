@@ -9,19 +9,12 @@ use lazy_static::lazy_static;
 use serde::Serialize;
 use serde_json::Value;
 use serde_yaml;
-use std::env;
-use std::fs;
-use std::path::PathBuf;
 
 lazy_static! {
     static ref RULE_SCHEMA: Validator = {
-        let manifest_dir = env!("CARGO_MANIFEST_DIR");
-        let schema_path: PathBuf =
-            [manifest_dir, "..", "schemas", "alert_rule.schema.json"].iter().collect();
-
-        let schema_str = fs::read_to_string(schema_path).expect("Failed to read schema file");
+        let schema_str = include_str!("../../../schemas/alert_rule.schema.json");
         let schema_json: Value =
-            serde_json::from_str(&schema_str).expect("Failed to parse schema JSON");
+            serde_json::from_str(schema_str).expect("Failed to parse schema JSON");
         draft202012::options().build(&schema_json).expect("Failed to compile schema")
     };
 }

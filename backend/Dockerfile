@@ -1,7 +1,8 @@
 # build stage
 FROM rust:1.69 as build-stage
 WORKDIR /app
-COPY . .
+COPY backend/ .
+COPY schemas/ ./schemas
 RUN cargo build --release
 
 # production stage

@@ -17,9 +17,9 @@ build:
         - 'src/**/*.vue'
         - 'src/**/*.css'
     - image: signoz-siem-backend
-      context: backend
+      context: .
       docker:
-        dockerfile: Dockerfile.dev
+        dockerfile: backend/Dockerfile.dev
       sync:
         infer:
         - 'Cargo.*'

@@ -49,6 +49,14 @@
   background-color: var(--ui-sidebar-bg);
 }
 
+.bg-sidebar-accent {
+  background-color: hsl(210 25% 14%);
+}
+
+.text-sidebar-accent-foreground {
+  color: hsl(210 20% 92%);
+}
+
 .bg-card {
   background-color: var(--ui-card-bg);
 }

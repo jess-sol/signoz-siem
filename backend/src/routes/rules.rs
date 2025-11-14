@@ -1,11 +1,35 @@
-use crate::models::rule::{get_dummy_rules, Rule};
+use crate::models::rule::{Rule, get_dummy_rules};
 use axum::{
-    routing::{get, post},
     Json, Router,
+    routing::{get, post},
+    http::StatusCode,
 };
 use serde::Serialize;
-use std::time::Duration;
-use tokio::time::sleep;
+use serde_yaml;
+use jsonschema::{JSONSchema, Draft};
+use serde_json::Value;
+use lazy_static::lazy_static;
+use std::env;
+use std::fs;
+use std::path::PathBuf;
+
+lazy_static! {
+    static ref RULE_SCHEMA: JSONSchema = {
+        let manifest_dir = env!("CARGO_MANIFEST_DIR");
+        let schema_path: PathBuf = [manifest_dir, "..", "schemas", "alert_rule.schema.json"]
+            .iter()
+            .collect();
+        
+        let schema_str = fs::read_to_string(schema_path)
+            .expect("Failed to read schema file");
+        let schema_json: Value = serde_json::from_str(&schema_str)
+            .expect("Failed to parse schema JSON");
+        JSONSchema::options()
+            .with_draft(Draft::Draft7)
+            .compile(&schema_json)
+            .expect("Failed to compile schema")
+    };
+}
 
 #[derive(Serialize)]
 struct ImportResponse {
@@ -14,36 +38,63 @@ struct ImportResponse {
 }
 
 pub fn create_route() -> Router {
-    Router::new()
-        .route("/rules", get(get_rules))
-        .route("/rules/import", post(import_rules))
+    Router::new().route("/rules", get(get_rules)).route("/rules/import", post(import_rules))
 }
 
 async fn get_rules() -> Json<Vec<Rule>> {
     Json(get_dummy_rules())
 }
 
-async fn import_rules(body: String) -> Json<ImportResponse> {
-    // Simulate processing delay
-    sleep(Duration::from_secs(2)).await;
-
+async fn import_rules(body: String) -> (StatusCode, Json<ImportResponse>) {
     if body.trim().is_empty() {
-        return Json(ImportResponse {
+        return (StatusCode::BAD_REQUEST, Json(ImportResponse {
             message: "Import failed: YAML content cannot be empty.".to_string(),
             success: false,
-        });
+        }));
     }
 
-    // Simulate a simple validation
-    if body.contains("invalid-rule:") {
-        return Json(ImportResponse {
-            message: "Import failed: Found an invalid rule in the provided YAML.".to_string(),
-            success: false,
-        });
+    let yaml_value: Result<serde_yaml::Value, _> = serde_yaml::from_str(&body);
+    let yaml_doc = match yaml_value {
+        Ok(doc) => doc,
+        Err(e) => {
+            return (StatusCode::BAD_REQUEST, Json(ImportResponse {
+                message: format!("Import failed: Invalid YAML format. {}", e),
+                success: false,
+            }));
+        }
+    };
+
+    // The schema is defined for an individual rule object, but the import can be a list of rules.
+    // We need to validate each item in the list if it's a list.
+    let rules_to_validate = if yaml_doc.is_sequence() {
+        yaml_doc.as_sequence().unwrap().clone()
+    } else {
+        vec![yaml_doc]
+    };
+
+    for (i, rule) in rules_to_validate.iter().enumerate() {
+        let json_value: Value = match serde_json::to_value(rule) {
+             Ok(v) => v,
+             Err(e) => {
+                return (StatusCode::BAD_REQUEST, Json(ImportResponse {
+                    message: format!("Failed to convert rule #{} to JSON: {}", i + 1, e),
+                    success: false,
+                }));
+             }
+        };
+
+        if let Err(errors) = RULE_SCHEMA.validate(&json_value) {
+            let error_messages: Vec<String> = errors.map(|e| e.to_string()).collect();
+            return (StatusCode::BAD_REQUEST, Json(ImportResponse {
+                message: format!("Validation failed for rule #{}: {}", i + 1, error_messages.join(", ")),
+                success: false,
+            }));
+        }
     }
 
-    Json(ImportResponse {
-        message: "Successfully imported 3 rules.".to_string(),
+
+    (StatusCode::OK, Json(ImportResponse {
+        message: format!("Successfully validated and imported {} rules", rules_to_validate.len()),
         success: true,
-    })
+    }))
 }

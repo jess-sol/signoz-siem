@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import apiClient from '@/api/client'
 
 export type CaseStatus = 'New' | 'InProgress' | 'Resolved' | 'Closed'
 export type CasePriority = 'Low' | 'Medium' | 'High' | 'Critical'
@@ -42,13 +43,8 @@ export const useCaseStore = defineStore('cases', {
       this.loading = true
       this.error = null
       try {
-        const apiUrl = import.meta.env.VITE_API_URL || '/api'
-        const response = await fetch(`${apiUrl}/cases`)
-        if (!response.ok) {
-          throw new Error('Network response was not ok')
-        }
-        const data = await response.json()
-        this.cases = data
+        const response = await apiClient.get('/cases')
+        this.cases = response.data
       } catch (error) {
         this.error = 'Failed to fetch cases'
         console.error(error)
@@ -61,12 +57,8 @@ export const useCaseStore = defineStore('cases', {
       this.error = null
       this.selectedCase = null
       try {
-        const apiUrl = import.meta.env.VITE_API_URL || '/api'
-        const response = await fetch(`${apiUrl}/cases/${id}`)
-        if (!response.ok) {
-          throw new Error('Network response was not ok')
-        }
-        const data = await response.json()
+        const response = await apiClient.get(`/cases/${id}`)
+        const data = response.data
         // Sort timeline in descending order
         if (data.timeline) {
             data.timeline.sort((a: TimelineItem, b: TimelineItem) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
@@ -104,16 +96,8 @@ export const useCaseStore = defineStore('cases', {
     },
     async addComment(caseId: number, comment: string) {
       try {
-        const apiUrl = import.meta.env.VITE_API_URL || '/api'
-        const response = await fetch(`${apiUrl}/cases/${caseId}/comments`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ content: comment, author: 'Analyst' }), // Assuming author is hardcoded for now
-        })
-        if (!response.ok) {
-          throw new Error('Network response was not ok')
-        }
-        const newComment = await response.json()
+        const response = await apiClient.post(`/cases/${caseId}/comments`, { content: comment, author: 'Analyst' }) // Assuming author is hardcoded for now
+        const newComment = response.data
         if (this.selectedCase && this.selectedCase.id === caseId) {
           this.selectedCase.timeline.unshift(newComment)
         }

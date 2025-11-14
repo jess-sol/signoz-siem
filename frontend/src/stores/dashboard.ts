@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import apiClient from '@/api/client'
 
 export const useDashboardStore = defineStore('dashboard', () => {
   const loading = ref(false)
@@ -16,9 +17,8 @@ export const useDashboardStore = defineStore('dashboard', () => {
   async function fetchDashboardMetrics() {
     loading.value = true
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || '/api'
-      const response = await fetch(`${apiUrl}/dashboard`)
-      const data = await response.json()
+      const response = await apiClient.get('/dashboard')
+      const data = response.data
 
       console.log('DATA', data);
 

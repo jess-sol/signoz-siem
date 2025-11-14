@@ -1,14 +1,50 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRuleStore, type Rule } from '@/stores/rules'
 import { formatDistanceToNow } from 'date-fns'
-import { CheckCircle, XCircle, Clock } from 'lucide-vue-next'
+import { CheckCircle, XCircle, Clock, Upload } from 'lucide-vue-next'
+import Button from '@/components/ui/Button.vue'
+import Slideover from '@/components/ui/Slideover.vue'
+import Alert from '@/components/ui/Alert.vue'
 
 const ruleStore = useRuleStore()
+const isImportOpen = ref(false)
+const yamlContent = ref('')
+const importStatus = ref<{ message: string; success: boolean } | null>(null)
+const isImporting = ref(false)
 
 onMounted(() => {
   ruleStore.fetchRules()
 })
+
+const handleImportClick = () => {
+  isImportOpen.value = true
+  importStatus.value = null
+  yamlContent.value = ''
+}
+
+const closeImportSlideover = () => {
+  isImportOpen.value = false
+}
+
+const submitImport = async () => {
+  isImporting.value = true
+  importStatus.value = null
+  try {
+    const result = await ruleStore.importRules(yamlContent.value)
+    importStatus.value = result
+    if (result.success) {
+      ruleStore.fetchRules()
+    }
+  } catch (e) {
+    importStatus.value = {
+      message: 'An unexpected error occurred.',
+      success: false,
+    }
+  } finally {
+    isImporting.value = false
+  }
+}
 
 const formatTimeAgo = (dateString: string) => {
   if (!dateString) return ''
@@ -30,6 +66,13 @@ const formatRuleId = (id: number) => `RULE-${String(id).padStart(4, '0')}`
 
 <template>
   <div>
+    <div class="flex justify-end">
+      <Button @click="handleImportClick">
+        <Upload class="h-4 w-4 mr-2" />
+        Import Rules
+      </Button>
+    </div>
+
     <div v-if="ruleStore.loading && !ruleStore.rules.length" class="mt-4">Loading rules...</div>
     <div v-else-if="ruleStore.error" class="mt-4 text-destructive">{{ ruleStore.error }}</div>
     <ul v-else class="mt-4 space-y-4">
@@ -65,5 +108,36 @@ const formatRuleId = (id: number) => `RULE-${String(id).padStart(4, '0')}`
         </div>
       </li>
     </ul>
+
+    <Slideover v-if="isImportOpen" @close="closeImportSlideover">
+      <div class="h-full flex flex-col pt-12">
+        <div class="p-8 border-b border-border">
+          <h2 class="text-2xl font-semibold">Import Rules</h2>
+          <p class="text-sm text-muted-foreground mt-2">
+            Paste the raw YAML content of your rules below.
+          </p>
+        </div>
+        <div class="p-8 flex-1 flex flex-col gap-y-4">
+          <Alert v-if="importStatus" :variant="importStatus.success ? 'default' : 'destructive'">
+            {{ importStatus.message }}
+          </Alert>
+          <textarea
+            v-model="yamlContent"
+            class="w-full h-full bg-secondary p-4 rounded-md border border-border text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary font-mono"
+            placeholder="---
+- name: high_failed_logins
+  ...
+"
+          ></textarea>
+        </div>
+        <div class="p-8 border-t border-border bg-card flex justify-end gap-x-2">
+          <Button variant="outline" @click="closeImportSlideover">Cancel</Button>
+          <Button @click="submitImport" :disabled="isImporting || !yamlContent.trim()">
+            <span v-if="isImporting">Importing...</span>
+            <span v-else>Submit for Processing</span>
+          </Button>
+        </div>
+      </div>
+    </Slideover>
   </div>
 </template>

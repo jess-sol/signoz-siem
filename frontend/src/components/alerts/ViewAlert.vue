@@ -5,6 +5,7 @@ import { useAlertStore, type AlertStatus, type AlertSeverity } from '@/stores/al
 import { formatDistanceToNow } from 'date-fns'
 import { Clock, Server, Link, Plus } from 'lucide-vue-next'
 import Button from '@/components/ui/Button.vue'
+import Dropdown from '@/components/ui/Dropdown.vue'
 
 const alertStore = useAlertStore()
 const route = useRoute()
@@ -64,14 +65,19 @@ const handleCreateCase = () => {
       <div class="flex items-center justify-between">
         <h2 class="text-2xl font-semibold">{{ alertStore.selectedAlert.title }}</h2>
         <div class="flex items-center gap-x-2">
-          <Button variant="outline" size="sm" @click="handleLinkToCase">
-            <Link class="h-4 w-4 mr-2" />
-            Link to Case
-          </Button>
-          <Button size="sm" @click="handleCreateCase">
-            <Plus class="h-4 w-4 mr-2" />
-            Create New Case
-          </Button>
+          <Dropdown>
+            <template #button>
+              Actions
+            </template>
+            <a @click="handleLinkToCase" href="#" class="text-gray-300 block px-4 py-2 text-sm hover:bg-gray-700" role="menuitem">
+              <Link class="h-4 w-4 mr-2 inline" />
+              Link to Case
+            </a>
+            <a @click="handleCreateCase" href="#" class="text-gray-300 block px-4 py-2 text-sm hover:bg-gray-700" role="menuitem">
+              <Plus class="h-4 w-4 mr-2 inline" />
+              Create New Case
+            </a>
+          </Dropdown>
         </div>
       </div>
       <div class="flex items-center gap-x-4 mt-2 mb-1">

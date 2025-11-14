@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import apiClient from '@/api/client'
 import type { AlertSeverity } from './alerts' // Reusing severity from alerts
 
 export interface Rule {
@@ -21,13 +22,8 @@ export const useRuleStore = defineStore('rules', {
       this.loading = true
       this.error = null
       try {
-        const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
-        const response = await fetch(`${apiUrl}/rules`)
-        if (!response.ok) {
-          throw new Error('Failed to fetch rules')
-        }
-        const data = await response.json()
-        this.rules = data
+        const response = await apiClient.get('/rules')
+        this.rules = response.data
       } catch (e) {
         if (e instanceof Error) {
           this.error = e.message
@@ -38,5 +34,13 @@ export const useRuleStore = defineStore('rules', {
         this.loading = false
       }
     },
+    async importRules(yamlContent: string) {
+      // This action will be called from the component
+      // It returns the response data to the component for handling status messages
+      const response = await apiClient.post('/rules/import', yamlContent, {
+        headers: { 'Content-Type': 'text/plain' },
+      });
+      return response.data;
+    }
   },
 })

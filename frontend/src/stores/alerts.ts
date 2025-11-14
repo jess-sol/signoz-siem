@@ -1,3 +1,4 @@
+import apiClient from '@/api/client'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 
@@ -29,13 +30,9 @@ export const useAlertStore = defineStore('alerts', () => {
 
     loading.value = true
     error.value = null
-    const apiUrl = import.meta.env.VITE_API_URL || '/api'
     try {
-      const response = await fetch(`${apiUrl}/alerts`)
-      if (!response.ok) {
-        throw new Error('Network response was not ok')
-      }
-      alerts.value = await response.json()
+      const response = await apiClient.get('/alerts')
+      alerts.value = response.data
     } catch (e) {
       error.value = 'Failed to fetch alerts.'
     } finally {

@@ -10,7 +10,8 @@ async fn main() {
     let app_router = Router::new()
         .merge(routes::cases::create_router())
         .merge(routes::dashboard::create_router())
-        .merge(routes::alerts::create_route());
+        .merge(routes::alerts::create_route())
+        .merge(routes::rules::create_route());
 
     let api_router = Router::new().nest("/api", app_router);
 

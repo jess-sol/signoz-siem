@@ -86,39 +86,28 @@
       ]
     },
     "query": {
-      "type": "object",
-      "description": "The core SigNoz v5 query object. This structure should conform to the 'query' object specified in the SigNoz Query Range API v5. See https://signoz.io/api-reference/#/operations/queryRangeV5 for details.",
-      "properties": {
-        "builder": {
-          "type": "object",
-          "properties": {
-            "queryData": { "type": "array" },
-            "queryFormulas": { "type": "array" }
-          },
-          "required": ["queryData"]
-        }
+      "type": "array",
+      "description": "A list of query conditions that will be joined by 'AND'.",
+      "items": {
+        "type": "string"
       },
-      "required": ["builder"],
       "examples": [
-        {
-          "builder": {
-            "queryData": [
-              {
-                "dataSource": "logs",
-                "queryName": "A",
-                "aggregateOperator": "count",
-                "filters": {
-                  "items": [
-                    { "key": { "key": "level" }, "op": "=", "value": "error" },
-                    { "key": { "key": "message" }, "op": "contains", "value": "Failed login" }
-                  ],
-                  "op": "AND"
-                },
-                "groupBy": ["client_ip"]
-              }
-            ]
-          }
-        }
+        [
+          "process_exec EXISTS",
+          "process_exec.process.binary LIKE '%/chmod'",
+          "process_exec.process.cwd = '/tmp'"
+        ]
+      ]
+    },
+    "references": {
+      "type": "array",
+      "description": "A list of reference URLs for the rule.",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "examples": [
+        "https://example.com/rule-info"
       ]
     }
   },
@@ -131,54 +120,5 @@
     "query_type",
     "minimum_window",
     "query"
-  ],
-  "example": {
-    "rule_name": "high_failed_logins_from_single_ip",
-    "rule_description": "This rule triggers when more than 10 failed login attempts are detected from a single IP address within a 5-minute window.",
-    "rule_type": "detection",
-    "rule_severity": "high",
-    "maturity": "stable",
-    "mitre_attack_technique_ids": [
-      "T1110.001"
-    ],
-    "query_type": "signoz_v5",
-    "minimum_window": "5m",
-    "query": {
-      "builder": {
-        "queryData": [
-          {
-            "dataSource": "logs",
-            "queryName": "A",
-            "aggregateOperator": "count",
-            "filters": {
-              "items": [
-                {
-                  "key": {
-                    "key": "body.message",
-                    "type": "string"
-                  },
-                  "op": "contains",
-                  "value": "Failed login attempt"
-                }
-              ],
-              "op": "AND"
-            },
-            "groupBy": [
-              {
-                "key": "body.client_ip",
-                "type": "string"
-              }
-            ],
-            "having": [
-              {
-                "columnName": "count",
-                "op": ">",
-                "value": 10
-              }
-            ]
-          }
-        ]
-      }
-    }
-  }
+  ]
 }

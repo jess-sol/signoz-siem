@@ -7,12 +7,7 @@ flake.lock
 flake.nix
 .direnv
 
-# Skaffold
 skaffold.yaml
 
-# Frontend
-frontend
-lovable
-
-# Rust
-target
+frontend/lovable
+backend/target

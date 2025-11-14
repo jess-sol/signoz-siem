@@ -96,29 +96,20 @@ async fn test_import_rules_valid_rule() {
 
     // This YAML should match the structure in schemas/alert_rule.schema.json
     let valid_rule_yaml = r#"
-rule_name: "high_failed_logins_from_single_ip"
-rule_description: "This rule triggers when more than 10 failed login attempts are detected from a single IP address within a 5-minute window."
+rule_name: "valid_rule_for_testing"
+rule_description: "A valid rule for testing purposes."
 rule_type: "detection"
-rule_severity: "high"
+rule_severity: "medium"
 maturity: "stable"
 query_type: "signoz_v5"
-minimum_window: "5m"
+minimum_window: "10m"
 query:
-  builder:
-    queryData:
-      - dataSource: "logs"
-        queryName: "A"
-        aggregateOperator: "count"
-        filters:
-          items:
-            - key: { key: "level" }
-              op: "="
-              value: "error"
-            - key: { key: "message" }
-              op: "contains"
-              value: "Failed login"
-          op: "AND"
-        groupBy: ["client_ip"]
+  - "process_exec EXISTS"
+  - "process_exec.process.binary LIKE '%/bash'"
+mitre_attack_technique_ids:
+  - T1059
+references:
+  - "https://example.com/rule"
 "#;
 
     let response = server

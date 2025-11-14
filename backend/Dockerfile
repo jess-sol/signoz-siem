@@ -2,7 +2,7 @@
 FROM rust:1.69 as build-stage
 WORKDIR /app
 COPY backend/ .
-COPY schemas/ ./schemas
+COPY schemas/ /schemas
 RUN cargo build --release
 
 # production stage

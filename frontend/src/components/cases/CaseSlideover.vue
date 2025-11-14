@@ -39,8 +39,8 @@ const getAlertTagClass = (tag: AlertTag) => {
 </script>
 
 <template>
-  <div v-if="caseStore.selectedCase" class="p-8 h-full flex flex-col">
-    <div>
+  <div v-if="caseStore.selectedCase" class="h-full flex flex-col">
+    <div class="p-8">
       <div class="flex items-center justify-between">
         <h2 class="text-2xl font-semibold">{{ caseStore.selectedCase.title }}</h2>
       </div>
@@ -54,23 +54,23 @@ const getAlertTagClass = (tag: AlertTag) => {
     </div>
 
     <!-- Discussion Area -->
-    <div class="mt-6 border-t border-border pt-6 flex-1 flex flex-col gap-y-4 overflow-y-auto">
-      <h3 class="text-lg font-semibold">Discussion</h3>
-
+    <div class="border-t border-border px-8 pt-6 flex-1 flex flex-col gap-y-4 overflow-y-auto">
       <!-- Comment Form -->
-      <div class="mt-4 flex items-end">
-        <textarea
-          v-model="newComment"
-          @keydown.enter.shift.exact.prevent="handleAddComment"
-          :rows="isCommentBoxFocused || newComment.length > 0 ? 3 : 1"
-          @focus="isCommentBoxFocused = true"
-          @blur="isCommentBoxFocused = false"
-          class="w-full bg-secondary border border-border rounded-l-md p-2 text-sm resize-none focus:ring-0 focus:border-border transition-all duration-200"
-          placeholder="Add a comment..."
-        ></textarea>
-        <button @click="handleAddComment" class="p-2 bg-primary text-primary-foreground rounded-r-md border border-primary hover:bg-primary/90 -ml-px self-stretch flex items-center">
-          <Send class="h-5 w-5" />
-        </button>
+      <div>
+        <div class="flex items-end w-full rounded-md border border-border bg-secondary focus-within:ring-1 focus-within:ring-primary focus-within:border-primary transition-all duration-200">
+          <textarea
+            v-model="newComment"
+            @keydown.enter.shift.exact.prevent="handleAddComment"
+            :rows="isCommentBoxFocused || newComment.length > 0 ? 3 : 1"
+            @focus="isCommentBoxFocused = true"
+            @blur="isCommentBoxFocused = false"
+            class="w-full bg-transparent p-2 text-sm resize-none focus:outline-none transition-all duration-200"
+            placeholder="Add a comment..."
+          ></textarea>
+          <button @click="handleAddComment" class="p-2 border-l border-border text-muted-foreground hover:text-foreground self-stretch flex items-center">
+            <Send class="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       <!-- Timeline -->

@@ -5,7 +5,12 @@ import ui from '@nuxt/ui/vite'
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [vue(), ui({ prefix: 'Nuxt' })],
+  plugins: [
+    vue(),
+    ui({
+      prefix: 'Nuxt'
+    })
+  ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))

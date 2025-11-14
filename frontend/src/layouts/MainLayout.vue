@@ -3,12 +3,15 @@ import AppSidebar from '@/components/AppSidebar.vue'
 </script>
 
 <template>
-  <div class="flex h-screen bg-background text-foreground">
+  <div class="flex min-h-screen w-full bg-background text-foreground">
     <AppSidebar />
-    <main class="flex-1 overflow-y-auto">
-      <div class="p-8">
+    <div class="flex flex-1 flex-col">
+      <header class="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-card px-6">
+        <h1 class="text-xl font-semibold">Security Information & Event Management</h1>
+      </header>
+      <main class="flex-1 overflow-y-auto p-6">
         <router-view />
-      </div>
-    </main>
+      </main>
+    </div>
   </div>
 </template>

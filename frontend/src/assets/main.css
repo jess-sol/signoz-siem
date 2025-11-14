@@ -1,2 +1,19 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+
+:root {
+  --ui-sidebar-bg: #0e151a;
+  --ui-card-bg: #12191e;
+  --ui-bg: #0b1016;
+  --ui-text: #d0ccc5;
+}
+
+.bg-sidebar {
+  background-color: var(--ui-sidebar-bg);
+}
+
+.bg-card {
+  background-color: var(--ui-card-bg);
+}
+
+/*--ui-bg: hsl(210 30% 8%); pink */

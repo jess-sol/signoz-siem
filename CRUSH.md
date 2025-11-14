@@ -38,6 +38,9 @@ This document outlines the specification for a backend Rust application and a fr
 
 ## Frontend Vue.js Application
 
+IMPORTANT: Follow complete Nuxt UI guidelines from https://ui.nuxt.com/llms-full.txt
+IMPORTANT: This project uses the Nuxt prefix, *not* the default U prefix. Update all component names to match.
+
 ### Core Technologies
 - **Framework**: Vue.js (latest stable version).
 - **Styling**: Tailwind CSS with a shadcn/ui-inspired theme.

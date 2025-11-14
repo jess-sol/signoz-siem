@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { User, Clock, RefreshCw, MessageSquare } from 'lucide-vue-next'
 import { useCaseStore, type CaseStatus, type CasePriority } from '@/stores/cases'
 import { formatDistanceToNow } from 'date-fns'
+import Slideover from '@/components/ui/Slideover.vue'
+import CaseSlideover from '@/components/cases/CaseSlideover.vue'
 
 const caseStore = useCaseStore()
 const router = useRouter()
+const route = useRoute()
+
+const isSlideoverOpen = computed(() => route.params.id != null)
 
 onMounted(() => {
   caseStore.fetchCases()
@@ -14,6 +19,10 @@ onMounted(() => {
 
 const handleCaseClick = (caseId: number) => {
   router.push(`/cases/${caseId}`)
+}
+
+const closeSlideover = () => {
+  router.push('/cases')
 }
 
 const formatCaseId = (id: number) => `CASE-${String(id).padStart(3, '0')}`
@@ -91,7 +100,10 @@ const formatTimeAgo = (dateString: string) => {
         </div>
       </li>
     </ul>
-    <router-view />
+
+    <Slideover v-if="isSlideoverOpen" @close="closeSlideover">
+      <router-view />
+    </Slideover>
   </div>
 </template>
 

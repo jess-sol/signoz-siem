@@ -20,7 +20,11 @@ const router = createRouter({
           { path: ':id', component: () => import('./components/cases/CaseSlideover.vue') }
         ]
       },
-      { path: 'alerts', name: 'Alerts', component: () => import('./views/AlertsView.vue') },
+      {
+        path: 'alerts', name: 'Alerts', component: () => import('./views/AlertsView.vue'), children: [
+          { path: ':id', component: () => import('./components/alerts/ViewAlert.vue') }
+        ]
+      },
       { path: 'rules', name: 'Rule Library', component: () => import('./views/RulesView.vue') },
       { path: 'settings', name: 'Settings', component: () => import('./views/SettingsView.vue') },
       { path: 'account', name: 'Account', component: () => import('./views/AccountView.vue') }

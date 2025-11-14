@@ -15,7 +15,8 @@ const props = defineProps({
     <template #header>
       <div class="flex flex-row items-center justify-between space-y-0">
         <h3 class="text-md font-medium">{{ title }}</h3>
-        <NuxtIcon :name="icon" :class="['h-4 w-4', iconClass || 'text-muted-foreground']" />
+        <!-- TODO: Replace with a proper lucide-vue-next icon -->
+        <span :class="['h-4 w-4', iconClass || 'text-muted-foreground']">[I]</span>
       </div>
     </template>
     <div>

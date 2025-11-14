@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <aside class="flex h-full w-64 flex-col overflow-y-auto border-r border-border bg-card">
+  <aside class="flex h-full w-64 flex-shrink-0 flex-col overflow-y-auto border-r border-border bg-card">
     <div class="flex flex-1 flex-col justify-between">
       <nav class="flex flex-col space-y-2 p-4">
         <router-link to="/" class="nav-link-header">

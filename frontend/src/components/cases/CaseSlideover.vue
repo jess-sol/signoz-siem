@@ -19,7 +19,7 @@ const handleAddComment = () => {
 }
 
 const getTagClass = (tag: 'New' | 'High') => {
-  return tag === 'New' ? 'bg-blue-900 text-blue-300' : 'bg-orange-900 text-orange-300'
+  return tag === 'New' ? 'bg-primary/20 text-primary' : 'bg-warning/20 text-warning'
 }
 </script>
 
@@ -45,7 +45,7 @@ const getTagClass = (tag: 'New' | 'High') => {
       <!-- Comment Form -->
       <div class="mt-4">
         <textarea v-model="newComment" @keydown.enter.shift.exact.prevent="handleAddComment" rows="3" class="w-full bg-secondary border border-border rounded-md p-2 text-sm" placeholder="Add a comment..."></textarea>
-        <button @click="handleAddComment" class="mt-2 px-4 py-2 bg-primary text-white rounded-md text-sm font-semibold">Add Comment</button>
+        <button @click="handleAddComment" class="mt-2 px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-semibold">Add Comment</button>
       </div>
       
       <!-- Timeline -->

@@ -24,15 +24,16 @@ const tickFormat = (date: Date) => timeFormat('%b')(date)
 </template>
 <style scoped>
 .unovis-xy-container {
-  --vis-crosshair-line-stroke-color: var(--ui-primary);
-  --vis-crosshair-circle-stroke-color: var(--ui-bg);
+  --vis-line-stroke-color: hsl(var(--primary));
+  --vis-crosshair-line-stroke-color: hsl(var(--primary));
+  --vis-crosshair-circle-stroke-color: hsl(var(--background));
 
-  --vis-axis-grid-color: var(--ui-border);
-  --vis-axis-tick-color: var(--ui-border);
-  --vis-axis-tick-label-color: var(--ui-text-dimmed);
+  --vis-axis-grid-color: hsl(var(--border));
+  --vis-axis-tick-color: hsl(var(--border));
+  --vis-axis-tick-label-color: hsl(var(--muted-foreground));
 
-  --vis-tooltip-background-color: var(--ui-bg);
-  --vis-tooltip-border-color: var(--ui-border);
-  --vis-tooltip-text-color: var(--ui-text-highlighted);
+  --vis-tooltip-background-color: hsl(var(--background));
+  --vis-tooltip-border-color: hsl(var(--border));
+  --vis-tooltip-text-color: hsl(var(--foreground));
 }
 </style>

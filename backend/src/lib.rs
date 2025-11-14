@@ -21,3 +21,21 @@ pub fn create_app() -> Router {
         api_router
     }
 }
+
+use sqlx::postgres::PgPoolOptions;
+
+pub async fn run_migrations() {
+    println!("Running database migrations...");
+    let database_url = env::var("DATABASE_URL").expect("DATABASE_URL must be set");
+    let pool = PgPoolOptions::new()
+        .max_connections(5)
+        .connect(&database_url)
+        .await
+        .expect("Failed to create pool.");
+
+    sqlx::migrate!()
+        .run(&pool)
+        .await
+        .expect("Failed to run migrations.");
+    println!("Migrations complete.");
+}

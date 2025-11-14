@@ -15,9 +15,11 @@ tokio = { version = "1.48.0", features = ["full"] }
 tower-http = { version = "0.6", features = ["cors"] }
 chrono = { version = "0.4", features = ["serde"] }
 rand = "0.9"
-jsonschema = "0.17.0"
+jsonschema = "0.34.0"
 serde_yaml = "0.9"
 lazy_static = "1.4.0"
+clap = { version = "4.5.4", features = ["derive"] }
+dotenvy = "0.15.7"
 
 [dev-dependencies]
 axum-test = "18.2.1"

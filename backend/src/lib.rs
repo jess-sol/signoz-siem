@@ -1,5 +1,7 @@
 use axum::Router;
 use tower_http::cors::{Any, CorsLayer};
+use tracing::info;
+
 use std::env;
 
 pub mod routes;
@@ -15,7 +17,7 @@ pub fn create_app() -> Router {
     let api_router = Router::new().nest("/api", app_router);
 
     if env::var("PERMISSIVE_CORS").unwrap_or_else(|_| "false".to_string()) == "true" {
-        println!("Applying permissive CORS headers");
+        info!("Applying permissive CORS headers");
         api_router.layer(CorsLayer::new().allow_origin(Any).allow_methods(Any).allow_headers(Any))
     } else {
         api_router
@@ -25,7 +27,7 @@ pub fn create_app() -> Router {
 use sqlx::postgres::PgPoolOptions;
 
 pub async fn run_migrations() {
-    println!("Running database migrations...");
+    info!("Running database migrations...");
     let database_url = env::var("DATABASE_URL").expect("DATABASE_URL must be set");
     let pool = PgPoolOptions::new()
         .max_connections(5)
@@ -37,5 +39,5 @@ pub async fn run_migrations() {
         .run(&pool)
         .await
         .expect("Failed to run migrations.");
-    println!("Migrations complete.");
+    info!("Migrations complete.");
 }

@@ -12,10 +12,10 @@ sqlx = { version = "0.8.6", features = [
   "postgres",
   "uuid",
   "chrono",
-  "json"
+  "json",
 ] }
 tokio = { version = "1.48.0", features = ["full"] }
-tower-http = { version = "0.6", features = ["cors", "trace"] }
+tower-http = { version = "0.6", features = ["cors"] }
 chrono = { version = "0.4", features = ["serde"] }
 rand = "0.9"
 jsonschema = "0.34.0"
@@ -24,13 +24,12 @@ lazy_static = "1.4.0"
 clap = { version = "4.5.4", features = ["derive"] }
 dotenvy = "0.15.7"
 uuid = { version = "1.8.0", features = ["v4", "serde"] }
-
+opentelemetry = { version = "0.31.0", features = ["logs"] }
+opentelemetry_sdk = { version = "0.31.0", features = ["logs"] }
+opentelemetry-stdout = { version = "0.31.0" }
+opentelemetry-appender-tracing = "0.31.0"
 tracing = "0.1"
-tracing-subscriber = { version = "0.3", features = ["registry", "env-filter", "json"] }
-opentelemetry = { version = "0.23.0", features = ["rt-tokio"] }
-opentelemetry_sdk = { version = "0.23.0", features = ["rt-tokio"] }
-tracing-opentelemetry = "0.24.0"
-opentelemetry-stdout = { version = "0.2.0", features = ["pretty_print"] }
+tracing-subscriber = { version = "0.3.18", features = ["env-filter"] }
 
 
 [dev-dependencies]

@@ -1,12 +1,18 @@
 import { defineStore } from 'pinia'
 
+export type CaseStatus = 'New' | 'InProgress' | 'Resolved' | 'Closed'
+export type CasePriority = 'Low' | 'Medium' | 'High' | 'Critical'
+
 export interface Case {
   id: number
   title: string
   description: string
-  status: 'Open' | 'Closed' | 'InProgress'
+  status: CaseStatus
+  priority: CasePriority
   created_at: string
   updated_at: string
+  owner: string | null
+  comments_count: number
 }
 
 export const useCaseStore = defineStore('cases', {

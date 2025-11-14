@@ -1,11 +1,13 @@
 import './assets/main.css'
 
 import { createApp } from 'vue'
+import { createPinia } from 'pinia'
 import { createRouter, createWebHistory } from 'vue-router'
 import ui from '@nuxt/ui/vue-plugin'
 import App from './App.vue'
 
 const app = createApp(App)
+const pinia = createPinia()
 
 import MainLayout from '@/layouts/MainLayout.vue'
 import DashboardView from './views/DashboardView.vue'
@@ -32,6 +34,7 @@ const router = createRouter({
 })
 
 app.use(router)
+app.use(pinia)
 app.use(ui)
 
 app.mount('#app')

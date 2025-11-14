@@ -17,6 +17,9 @@ spec:
         image: signoz-siem-frontend
         ports:
         - containerPort: 5173
+        env:
+        - name: VITE_API_URL
+          value: "http://10.0.17.40:3000/api"
 ---
 apiVersion: v1
 kind: Service

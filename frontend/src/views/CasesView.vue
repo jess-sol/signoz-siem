@@ -1,20 +1,19 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { User, Clock, RefreshCw, MessageSquare } from 'lucide-vue-next'
-import { useCaseStore, type Case, type CaseStatus, type CasePriority } from '@/stores/cases'
+import { useCaseStore, type CaseStatus, type CasePriority } from '@/stores/cases'
 import { formatDistanceToNow } from 'date-fns'
-import CaseSlideover from '@/components/cases/CaseSlideover.vue'
 
 const caseStore = useCaseStore()
-const isSlideoverOpen = ref(false)
+const router = useRouter()
 
 onMounted(() => {
   caseStore.fetchCases()
 })
 
-const handleCaseClick = async (caseId: number) => {
-  await caseStore.fetchCaseById(caseId)
-  isSlideoverOpen.value = true
+const handleCaseClick = (caseId: number) => {
+  router.push(`/cases/${caseId}`)
 }
 
 const formatCaseId = (id: number) => `CASE-${String(id).padStart(3, '0')}`
@@ -47,10 +46,9 @@ const formatTimeAgo = (dateString: string) => {
 
 <template>
   <div>
-    <h1 class="text-3xl font-bold">Cases</h1>
-    <div v-if="caseStore.loading && !caseStore.cases.length" class="mt-4">Loading cases...</div>
+    <div v-if="caseStore.loading && !caseStore.cases.length">Loading cases...</div>
     <div v-else-if="caseStore.error" class="mt-4 text-destructive">{{ caseStore.error }}</div>
-    <ul v-else class="mt-4 space-y-4">
+    <ul v-else class="space-y-4">
       <li v-for="c in caseStore.cases" :key="c.id" @click="handleCaseClick(c.id)" class="p-4 border rounded-lg card hover:bg-secondary transition-colors duration-200 cursor-pointer">
         <div class="flex justify-between items-start">
           <div>
@@ -93,19 +91,7 @@ const formatTimeAgo = (dateString: string) => {
         </div>
       </li>
     </ul>
-
-    <!-- Slideover -->
-    <div v-if="isSlideoverOpen" class="fixed inset-0 z-50">
-      <!-- Backdrop -->
-      <div class="absolute inset-0 bg-black/50" @click="isSlideoverOpen = false"></div>
-      <!-- Panel -->
-      <div class="absolute top-0 right-0 h-full bg-card w-full max-w-4xl shadow-xl container">
-        <button @click="isSlideoverOpen = false" class="absolute top-4 right-4 text-muted-foreground hover:text-foreground">
-          &times;
-        </button>
-        <CaseSlideover />
-      </div>
-    </div>
+    <router-view />
   </div>
 </template>
 

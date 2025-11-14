@@ -15,11 +15,15 @@ const router = createRouter({
     component: MainLayout,
     children: [
       { path: '', component: () => import('./views/DashboardView.vue') },
-      { path: 'cases', component: () => import('./views/CasesView.vue') },
-      { path: 'alerts', component: () => import('./views/AlertsView.vue') },
-      { path: 'rules', component: () => import('./views/RulesView.vue') },
-      { path: 'settings', component: () => import('./views/SettingsView.vue') },
-      { path: 'account', component: () => import('./views/AccountView.vue') }
+      {
+        path: 'cases', name: 'Case Management', component: () => import('./views/CasesView.vue'), children: [
+          { path: ':id', component: () => import('./components/cases/CaseSlideover.vue') }
+        ]
+      },
+      { path: 'alerts', name: 'Alerts', component: () => import('./views/AlertsView.vue') },
+      { path: 'rules', name: 'Rule Library', component: () => import('./views/RulesView.vue') },
+      { path: 'settings', name: 'Settings', component: () => import('./views/SettingsView.vue') },
+      { path: 'account', name: 'Account', component: () => import('./views/AccountView.vue') }
     ]
   }],
   history: createWebHistory()

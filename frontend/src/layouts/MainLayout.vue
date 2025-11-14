@@ -1,13 +1,26 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import AppSidebar from '@/components/AppSidebar.vue'
+
+const route = useRoute()
+const pageTitle = computed(() => {
+  const matched = route.matched
+  for (let i = matched.length - 1; i >= 0; i--) {
+    if (matched[i].name) {
+      return matched[i].name as string
+    }
+  }
+  return 'Security Information & Event Management'
+})
 </script>
 
 <template>
   <div class="flex h-screen bg-background text-foreground">
     <AppSidebar />
     <div class="flex flex-1 flex-col overflow-y-auto">
-      <header class="sticky top-0 z-10 flex h-14 items-center gap-4 border-b border-border bg-card px-6">
-        <h1 class="text-xl font-semibold">Security Information & Event Management</h1>
+      <header class="sticky top-0 z-10 flex items-center gap-4 border-b border-border bg-card px-6 py-4">
+        <h1 class="text-xl font-semibold">{{ pageTitle }}</h1>
       </header>
       <main class="flex-1 p-6">
         <router-view />

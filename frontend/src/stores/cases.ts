@@ -3,6 +3,16 @@ import { defineStore } from 'pinia'
 export type CaseStatus = 'New' | 'InProgress' | 'Resolved' | 'Closed'
 export type CasePriority = 'Low' | 'Medium' | 'High' | 'Critical'
 
+export type TimelineItemType = 'Comment' | 'Event'
+
+export interface TimelineItem {
+  id: number
+  type: TimelineItemType
+  content: string
+  author: string
+  created_at: string
+}
+
 export interface Case {
   id: number
   title: string
@@ -13,6 +23,7 @@ export interface Case {
   updated_at: string
   owner: string | null
   comments_count: number
+  timeline: TimelineItem[]
 }
 
 export const useCaseStore = defineStore('cases', {
@@ -20,6 +31,7 @@ export const useCaseStore = defineStore('cases', {
     cases: [] as Case[],
     loading: false,
     error: null as string | null,
+    selectedCase: null as Case | null,
   }),
   actions: {
     async fetchCases() {
@@ -40,5 +52,48 @@ export const useCaseStore = defineStore('cases', {
         this.loading = false
       }
     },
+    async fetchCaseById(id: number) {
+      this.loading = true
+      this.error = null
+      this.selectedCase = null
+      try {
+        const apiUrl = import.meta.env.VITE_API_URL || '/api'
+        const response = await fetch(`${apiUrl}/cases/${id}`)
+        if (!response.ok) {
+          throw new Error('Network response was not ok')
+        }
+        const data = await response.json()
+        // Sort timeline in descending order
+        if (data.timeline) {
+            data.timeline.sort((a: TimelineItem, b: TimelineItem) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+        }
+        this.selectedCase = data
+      } catch (error) {
+        this.error = `Failed to fetch case ${id}`
+        console.error(error)
+      } finally {
+        this.loading = false
+      }
+    },
+    async addComment(caseId: number, comment: string) {
+      try {
+        const apiUrl = import.meta.env.VITE_API_URL || '/api'
+        const response = await fetch(`${apiUrl}/cases/${caseId}/comments`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: comment, author: 'Analyst' }), // Assuming author is hardcoded for now
+        })
+        if (!response.ok) {
+          throw new Error('Network response was not ok')
+        }
+        const newComment = await response.json()
+        if (this.selectedCase && this.selectedCase.id === caseId) {
+          this.selectedCase.timeline.unshift(newComment)
+        }
+      } catch (error) {
+        console.error('Failed to add comment', error)
+        // Optionally set an error state
+      }
+    }
   },
 })

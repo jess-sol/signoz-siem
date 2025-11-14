@@ -1,15 +1,8 @@
-@import "tailwindcss";
-@import "@nuxt/ui";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
-  --ui-sidebar-bg: #0e151a;
-  --ui-card-bg: #12191e;
-  --ui-bg: #0b1016;
-  --ui-text: #d0ccc5;
-  --ui-border: rgb(123, 114, 101);
-  --ui-accent: hsl(335 55% 65%);
-
-  /*
   --background: 210 30% 8%;
   --foreground: 210 20% 92%;
   --card: 210 25% 12%;
@@ -42,30 +35,8 @@
   --sidebar-accent: 210 25% 14%;
   --sidebar-accent-foreground: 210 20% 92%;
   --sidebar-border: 210 20% 18%;
-  */
 }
 
-.border {
-  border-color: var(--ui-border);
-}
-
-.bg-sidebar {
-  background-color: var(--ui-sidebar-bg);
-}
-
-.bg-sidebar-accent {
-  background-color: hsl(210 25% 14%);
-}
-
-.text-sidebar-accent-foreground {
-  color: hsl(210 20% 92%);
-}
-
-.bg-card {
-  @apply p-4 sm:p-6 rounded-sm;
-  background-color: var(--ui-card-bg);
-}
-
-.text-accent {
-  color: var(--ui-accent);
+body {
+  @apply bg-background text-foreground;
 }

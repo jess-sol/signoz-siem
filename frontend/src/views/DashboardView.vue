@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useDashboardStore } from '@/stores/dashboard'
-import StatCard from '@/components/StatCard.vue'
+import StatCard from '@/components/home/StatCard.vue'
 import HomeChart from '@/components/home/HomeChart.vue'
 import Card from '@/components/ui/Card.vue'
 

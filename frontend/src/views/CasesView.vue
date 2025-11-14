@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useCaseStore, type Case, type CaseStatus, type CasePriority } from '@/stores/cases'
 import { formatDistanceToNow } from 'date-fns'
+import CaseSlideover from '@/components/cases/CaseSlideover.vue'
 
 const caseStore = useCaseStore()
+const isSlideoverOpen = ref(false)
 
 onMounted(() => {
   caseStore.fetchCases()
 })
+
+const handleCaseClick = async (caseId: number) => {
+  await caseStore.fetchCaseById(caseId)
+  isSlideoverOpen.value = true
+}
 
 const formatCaseId = (id: number) => `CASE-${String(id).padStart(3, '0')}`
 
@@ -40,14 +47,14 @@ const formatTimeAgo = (dateString: string) => {
 <template>
   <div>
     <h1 class="text-3xl font-bold">Cases</h1>
-    <div v-if="caseStore.loading" class="mt-4">Loading cases...</div>
+    <div v-if="caseStore.loading && !caseStore.cases.length" class="mt-4">Loading cases...</div>
     <div v-else-if="caseStore.error" class="mt-4 text-red-500">{{ caseStore.error }}</div>
     <ul v-else class="mt-4 space-y-4">
-      <li v-for="c in caseStore.cases" :key="c.id" class="p-4 border rounded-lg bg-card">
+      <li v-for="c in caseStore.cases" :key="c.id" @click="handleCaseClick(c.id)" class="p-4 border rounded-lg bg-card hover:bg-gray-800 transition-colors duration-200 cursor-pointer">
         <div class="flex justify-between items-start">
           <div>
             <div class="flex items-center gap-x-4 mb-2">
-              <span class="font-mono text-sm text-accent">{{ formatCaseId(c.id) }}</span>
+              <span class="font-mono text-sm text-accent-DEFAULT">{{ formatCaseId(c.id) }}</span>
               <span
                 class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full"
                 :class="statusColor(c.status)"
@@ -66,24 +73,34 @@ const formatTimeAgo = (dateString: string) => {
           </div>
         </div>
         <div class="flex items-center space-x-4 text-xs text-muted mt-3">
-          <span class="flex items-center gap-x-1.5" :class="{ 'text-accent italic text-muted-foreground': !c.owner }">
-            <NuxtIcon name="i-lucide-user" class="h-4 w-4 text-muted" />
-            {{ c.owner || 'Unassigned' }}
+          <span class="flex items-center gap-x-1.5" :class="{ 'text-accent-DEFAULT italic text-muted-foreground': !c.owner }">
+            <span>{{ c.owner || 'Unassigned' }}</span>
           </span>
           <span class="flex items-center gap-x-1.5">
-            <NuxtIcon name="i-lucide-clock" class="h-4 w-4 text-muted" />
-            {{ formatTimeAgo(c.created_at) }}
+            <span>{{ formatTimeAgo(c.created_at) }}</span>
           </span>
           <span class="flex items-center gap-x-1.5">
-            <NuxtIcon name="i-lucide-refresh-cw" class="h-4 w-4 text-muted" />
-            {{ formatTimeAgo(c.updated_at) }}
+            <span>{{ formatTimeAgo(c.updated_at) }}</span>
           </span>
           <span class="flex items-center gap-x-1.5">
-            <NuxtIcon name="i-lucide-message-square" class="h-4 w-4 text-muted" />
-            {{ c.comments_count }}
+            <span>{{ c.comments_count }}</span>
           </span>
         </div>
       </li>
     </ul>
+
+    <!-- Slideover -->
+    <div v-if="isSlideoverOpen" class="fixed inset-0 z-50">
+      <!-- Backdrop -->
+      <div class="absolute inset-0 bg-black/50" @click="isSlideoverOpen = false"></div>
+      <!-- Panel -->
+      <div class="absolute top-0 right-0 h-full bg-card w-full max-w-4xl shadow-xl">
+        <button @click="isSlideoverOpen = false" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+          &times;
+        </button>
+        <CaseSlideover />
+      </div>
+    </div>
   </div>
 </template>
+

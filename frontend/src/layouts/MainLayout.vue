@@ -1,5 +1,21 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import AppSidebar from '@/components/AppSidebar.vue'
+
+const route = useRoute()
+const pageTitle = computed(() => {
+  if (route.name === 'Case Details' && route.params.id) {
+    return `Case #${route.params.id}`
+  }
+  const matched = route.matched
+  for (let i = matched.length - 1; i >= 0; i--) {
+    if (matched[i].name) {
+      return matched[i].name as string
+    }
+  }
+  return 'Security Information & Event Management'
+})
 </script>
 
 <template>

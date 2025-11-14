@@ -41,7 +41,7 @@ const severityClasses: { [key: string]: string } = {
         <StatCard title="Open Cases" :value="stats.openCases.value" :subtext="stats.openCases.subtext" icon="i-lucide-file-text" icon-class="text-accent" />
         <StatCard title="Resolved Cases" :value="stats.resolvedCases.value" :subtext="stats.resolvedCases.subtext" icon="i-lucide-shield-check" icon-class="text-success" />
       </div>
-      <div class="grid grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card>
           <template #header>
             <h3 class="text-xl font-semibold">

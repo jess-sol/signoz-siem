@@ -6,6 +6,18 @@ import { ShieldHalf, LayoutDashboard, FileText, ShieldAlert, ListOrdered, Settin
 const route = useRoute()
 const isMobileMenuOpen = ref(false)
 const pageTitle = computed(() => route.name as string || 'Dashboard')
+
+const mainNavLinks = [
+  { to: '/', text: 'Dashboard', icon: LayoutDashboard, exact: true },
+  { to: '/cases', text: 'Cases', icon: FileText },
+  { to: '/alerts', text: 'Alerts', icon: ShieldAlert },
+  { to: '/rules', text: 'Rules', icon: ListOrdered }
+]
+
+const secondaryNavLinks = [
+  { to: '/settings', text: 'Settings', icon: Settings },
+  { to: '/account', text: 'Account', icon: UserCircle }
+]
 </script>
 
 <template>
@@ -18,32 +30,27 @@ const pageTitle = computed(() => route.name as string || 'Dashboard')
             <ShieldHalf class="h-5 w-5 text-primary" />
             <span class="font-bold">Signoz SIEM</span>
           </div>
-          <router-link to="/" class="nav-link" exact-active-class="router-link-active">
-            <LayoutDashboard class="h-5 w-5" />
-            <span>Dashboard</span>
-          </router-link>
-          <router-link to="/cases" class="nav-link">
-            <FileText class="h-5 w-5" />
-            <span>Cases</span>
-          </router-link>
-          <router-link to="/alerts" class="nav-link">
-            <ShieldAlert class="h-5 w-5" />
-            <span>Alerts</span>
-          </router-link>
-          <router-link to="/rules" class="nav-link">
-            <ListOrdered class="h-5 w-5" />
-            <span>Rules</span>
+          <router-link
+            v-for="link in mainNavLinks"
+            :key="link.to"
+            :to="link.to"
+            class="nav-link"
+            :exact-active-class="link.exact ? 'router-link-active' : ''"
+          >
+            <component :is="link.icon" class="h-5 w-5" />
+            <span>{{ link.text }}</span>
           </router-link>
         </nav>
 
         <div class="p-4">
-          <router-link to="/settings" class="nav-link">
-            <Settings class="h-5 w-5" />
-            <span>Settings</span>
-          </router-link>
-          <router-link to="/account" class="nav-link">
-            <UserCircle class="h-5 w-5" />
-            <span>Account</span>
+          <router-link
+            v-for="link in secondaryNavLinks"
+            :key="link.to"
+            :to="link.to"
+            class="nav-link"
+          >
+            <component :is="link.icon" class="h-5 w-5" />
+            <span>{{ link.text }}</span>
           </router-link>
         </div>
       </div>
@@ -63,31 +70,28 @@ const pageTitle = computed(() => route.name as string || 'Dashboard')
 
     <!-- Mobile Nav Menu -->
     <nav v-if="isMobileMenuOpen" class="bg-card p-4 md:hidden">
-        <router-link to="/" class="nav-link" exact-active-class="router-link-active" @click="isMobileMenuOpen = false">
-            <LayoutDashboard class="h-5 w-5" />
-            <span>Dashboard</span>
-        </router-link>
-        <router-link to="/cases" class="nav-link" @click="isMobileMenuOpen = false">
-            <FileText class="h-5 w-5" />
-            <span>Cases</span>
-        </router-link>
-        <router-link to="/alerts" class="nav-link" @click="isMobileMenuOpen = false">
-            <ShieldAlert class="h-5 w-5" />
-            <span>Alerts</span>
-        </router-link>
-        <router-link to="/rules" class="nav-link" @click="isMobileMenuOpen = false">
-            <ListOrdered class="h-5 w-5" />
-            <span>Rules</span>
-        </router-link>
-        <hr class="my-2 border-border">
-        <router-link to="/settings" class="nav-link" @click="isMobileMenuOpen = false">
-            <Settings class="h-5 w-5" />
-            <span>Settings</span>
-        </router-link>
-        <router-link to="/account" class="nav-link" @click="isMobileMenuOpen = false">
-            <UserCircle class="h-5 w-5" />
-            <span>Account</span>
-        </router-link>
+      <router-link
+        v-for="link in mainNavLinks"
+        :key="link.to"
+        :to="link.to"
+        class="nav-link"
+        :exact-active-class="link.exact ? 'router-link-active' : ''"
+        @click="isMobileMenuOpen = false"
+      >
+        <component :is="link.icon" class="h-5 w-5" />
+        <span>{{ link.text }}</span>
+      </router-link>
+      <hr class="my-2 border-border">
+      <router-link
+        v-for="link in secondaryNavLinks"
+        :key="link.to"
+        :to="link.to"
+        class="nav-link"
+        @click="isMobileMenuOpen = false"
+      >
+        <component :is="link.icon" class="h-5 w-5" />
+        <span>{{ link.text }}</span>
+      </router-link>
     </nav>
   </div>
 </template>

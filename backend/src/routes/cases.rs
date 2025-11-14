@@ -8,7 +8,7 @@ use axum::{
 use chrono::{Duration, Utc};
 use serde::Deserialize;
 
-use crate::models::case::{Case, CasePriority, CaseStatus, TimelineItem, TimelineItemType, AlertTag};
+use crate::models::api::case::{Case, CasePriority, CaseStatus, TimelineItem, TimelineItemType, AlertTag};
 
 pub fn create_router() -> Router {
     Router::new()

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { icons } from 'lucide-vue-next'
 import Card from '@/components/ui/Card.vue'
 
 const props = defineProps({
@@ -8,6 +10,18 @@ const props = defineProps({
   icon: String,
   iconClass: String,
 })
+
+const LucideIcon = computed(() => {
+  const iconName = props.icon?.replace('i-lucide-', '')
+  if (!iconName)
+    return null
+  const pascalCaseName = iconName
+    .split('-')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join('')
+  // @ts-expect-error - icons is not typed
+  return icons[pascalCaseName]
+})
 </script>
 
 <template>
@@ -15,8 +29,7 @@ const props = defineProps({
     <template #header>
       <div class="flex flex-row items-center justify-between space-y-0">
         <h3 class="text-md font-medium">{{ title }}</h3>
-        <!-- TODO: Replace with a proper lucide-vue-next icon -->
-        <span :class="['h-4 w-4', iconClass || 'text-muted-foreground']">[I]</span>
+        <component :is="LucideIcon" :class="['h-4 w-4', iconClass || 'text-muted-foreground']" />
       </div>
     </template>
     <div>

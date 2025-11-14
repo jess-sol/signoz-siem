@@ -37,9 +37,9 @@ const severityClasses: { [key: string]: string } = {
     <template v-else>
       <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mx-4">
         <StatCard title="Total Events" :value="stats.totalEvents.value" :subtext="stats.totalEvents.subtext" icon="i-lucide-activity" />
-        <StatCard title="Active Alerts" :value="stats.activeAlerts.value" :subtext="stats.activeAlerts.subtext" icon="i-lucide-alert-triangle" icon-class="text-warning" />
+        <StatCard title="Active Alerts" :value="stats.activeAlerts.value" :subtext="stats.activeAlerts.subtext" icon="i-lucide-shield-alert" icon-class="text-warning" />
         <StatCard title="Open Cases" :value="stats.openCases.value" :subtext="stats.openCases.subtext" icon="i-lucide-file-text" icon-class="text-accent" />
-        <StatCard title="Resolved Cases" :value="stats.resolvedCases.value" :subtext="stats.resolvedCases.subtext" icon="i-lucide-check-circle" icon-class="text-success" />
+        <StatCard title="Resolved Cases" :value="stats.resolvedCases.value" :subtext="stats.resolvedCases.subtext" icon="i-lucide-shield-check" icon-class="text-success" />
       </div>
       <div class="grid grid-cols-2 gap-4 mx-4">
         <Card>

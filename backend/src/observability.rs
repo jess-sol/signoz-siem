@@ -7,30 +7,53 @@ use opentelemetry_sdk::logs::SdkLoggerProvider;
 use opentelemetry_sdk::metrics::SdkMeterProvider;
 use opentelemetry_sdk::trace::SdkTracerProvider;
 
+use tracing::Subscriber;
 use tracing_subscriber::filter::EnvFilter;
 use tracing_subscriber::filter::filter_fn;
 use tracing_subscriber::fmt;
 use tracing_subscriber::layer::SubscriberExt as _;
+use tracing_subscriber::registry::LookupSpan;
 use tracing_subscriber::util::SubscriberInitExt;
 use tracing_subscriber::{Layer, Registry};
 
-pub async fn init_subscriber(is_verbose: bool, env: &str) -> ObservabilityGuard {
-    let env_filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new(if is_verbose { "debug" } else { "info" }));
+#[derive(Copy, Clone, Debug, Default, clap::ValueEnum)]
+pub enum LogStyle {
+    #[default]
+    Pretty,
+    Compact,
+    Json,
+}
 
-    let fmt_layer = if env == "production" {
-        fmt::layer().json().with_writer(std::io::stdout).boxed()
-    } else {
-        fmt::layer().pretty().with_writer(std::io::stdout).boxed()
-    };
-    let early_subscriber = Registry::default().with(env_filter).with(fmt_layer);
+pub fn init_subscriber(verbosity: tracing::Level, log_style: LogStyle) -> ObservabilityGuard {
+    let early_subscriber = Registry::default().with(stdout_layer(verbosity, log_style));
 
     if std::env::var("OTEL_EXPORTER_OTLP_ENDPOINT").is_ok() {
-        tracing::subscriber::with_default(early_subscriber, || init_otel_subscriber(is_verbose))
+        tracing::subscriber::with_default(early_subscriber, || {
+            init_otel_subscriber(verbosity, log_style)
+        })
     } else {
         early_subscriber.init();
         ObservabilityGuard::None
     }
+}
+
+fn stdout_layer<S>(
+    verbosity: tracing::Level, log_style: LogStyle,
+) -> Box<dyn Layer<S> + Send + Sync + 'static>
+where
+    S: Subscriber,
+    for<'span> S: LookupSpan<'span>,
+{
+    let env_filter =
+        EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(verbosity.as_str()));
+
+    let fmt_layer = match log_style {
+        LogStyle::Pretty => fmt::layer::<S>().pretty().with_writer(std::io::stdout).boxed(),
+        LogStyle::Compact => fmt::layer::<S>().compact().with_writer(std::io::stdout).boxed(),
+        LogStyle::Json => fmt::layer::<S>().json().with_writer(std::io::stdout).boxed(),
+    };
+
+    fmt_layer.with_filter(env_filter).boxed()
 }
 
 pub enum ObservabilityGuard {
@@ -60,7 +83,7 @@ impl ObservabilityGuard {
     }
 }
 
-pub fn init_otel_subscriber(is_verbose: bool) -> ObservabilityGuard {
+pub fn init_otel_subscriber(verbosity: tracing::Level, log_style: LogStyle) -> ObservabilityGuard {
     let resource = Resource::builder().with_service_name("signoz-siem").build();
 
     // Logs
@@ -102,17 +125,12 @@ pub fn init_otel_subscriber(is_verbose: bool) -> ObservabilityGuard {
         tracing_opentelemetry::layer().with_tracer(global::tracer("signoz-siem"));
     let otel_log_layer = OpenTelemetryTracingBridge::new(&log_provider);
 
-    let env_filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new(if is_verbose { "debug" } else { "info" }));
-
-    let fmt_layer = fmt::layer().json().with_writer(std::io::stdout);
-
     Registry::default()
         .with(otel_trace_layer)
         .with(otel_log_layer.with_filter(filter_fn(|meta| {
             !["hyper", "reqwest"].iter().any(|x| meta.target().starts_with(*x))
         })))
-        .with(fmt_layer.with_filter(env_filter))
+        .with(stdout_layer(verbosity, log_style))
         .init();
 
     ObservabilityGuard::Otel { tracing_provider, log_provider, metrics_provider }

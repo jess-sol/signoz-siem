@@ -9,8 +9,11 @@ struct Cli {
     #[command(subcommand)]
     command: Commands,
 
-    #[clap(short, long, global = true, help = "Enable verbose logging")]
-    verbose: bool,
+    #[arg(short, long, action = clap::ArgAction::Count, global = true, help = "Enable verbose logging")]
+    verbose: u8,
+
+    #[arg(long, global = true, help = "Set the log style")]
+    log_style: Option<backend::observability::LogStyle>,
 }
 
 #[derive(Subcommand)]
@@ -27,8 +30,14 @@ enum Commands {
 async fn main() {
     dotenv().ok();
     let cli = Cli::parse();
-    let env = std::env::var("ENV").unwrap_or_else(|_| "development".to_string());
-    let guard = init_subscriber(cli.verbose, &env);
+    let verbosity = match cli.verbose {
+        0 => tracing::Level::WARN,
+        1 => tracing::Level::INFO,
+        2 => tracing::Level::DEBUG,
+        _ => tracing::Level::TRACE,
+    };
+    let log_style = cli.log_style.unwrap_or_default();
+    let guard = init_subscriber(verbosity, log_style);
 
     match &cli.command {
         Commands::Serve => {
@@ -45,7 +54,6 @@ async fn main() {
         }
     }
 
-    println!("HIDER SHUTDOWN");
     guard.shutdown();
 }
 

@@ -21,8 +21,6 @@ pub fn create_app() -> Router {
         .layer(OtelInResponseLayer)
         .layer(OtelAxumLayer::default());
 
-    tracing::error!("TEST HIDER TEST");
-
     if env::var("PERMISSIVE_CORS").unwrap_or_else(|_| "false".to_string()) == "true" {
         warn!("Applying permissive CORS headers");
         api_router.layer(CorsLayer::new().allow_origin(Any).allow_methods(Any).allow_headers(Any))

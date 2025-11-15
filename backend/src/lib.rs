@@ -8,6 +8,7 @@ use std::env;
 pub mod models;
 pub mod observability;
 pub mod routes;
+pub mod signoz;
 
 pub fn create_app() -> Router {
     let app_router = Router::new()

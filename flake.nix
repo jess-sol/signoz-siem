@@ -14,9 +14,9 @@
         openssl
         pkg-config
         skaffold
-        rustc
-        cargo
         nodejs-slim_24
+        # rustc
+        # cargo
       ];
     };
   };

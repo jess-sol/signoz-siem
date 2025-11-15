@@ -1,11 +1,13 @@
 use axum::Router;
+use axum_tracing_opentelemetry::middleware::{OtelAxumLayer, OtelInResponseLayer};
 use tower_http::cors::{Any, CorsLayer};
-use tracing::info;
+use tracing::{info, warn};
 
 use std::env;
 
-pub mod routes;
 pub mod models;
+pub mod observability;
+pub mod routes;
 
 pub fn create_app() -> Router {
     let app_router = Router::new()
@@ -14,10 +16,15 @@ pub fn create_app() -> Router {
         .merge(routes::alerts::create_route())
         .merge(routes::rules::create_route());
 
-    let api_router = Router::new().nest("/api", app_router);
+    let api_router = Router::new()
+        .nest("/api", app_router)
+        .layer(OtelInResponseLayer)
+        .layer(OtelAxumLayer::default());
+
+    tracing::error!("TEST HIDER TEST");
 
     if env::var("PERMISSIVE_CORS").unwrap_or_else(|_| "false".to_string()) == "true" {
-        info!("Applying permissive CORS headers");
+        warn!("Applying permissive CORS headers");
         api_router.layer(CorsLayer::new().allow_origin(Any).allow_methods(Any).allow_headers(Any))
     } else {
         api_router
@@ -35,9 +42,6 @@ pub async fn run_migrations() {
         .await
         .expect("Failed to create pool.");
 
-    sqlx::migrate!()
-        .run(&pool)
-        .await
-        .expect("Failed to run migrations.");
+    sqlx::migrate!().run(&pool).await.expect("Failed to run migrations.");
     info!("Migrations complete.");
 }

@@ -1,22 +1,7 @@
-use backend::{create_app, run_migrations};
+use backend::{create_app, observability::init_subscriber, run_migrations};
 use clap::{Parser, Subcommand};
 use dotenvy::dotenv;
 use tracing::info;
-use tracing_subscriber::{EnvFilter, prelude::*};
-
-fn init_telemetry(verbose: bool) {
-    let log_level = if verbose { "debug" } else { "info" };
-
-    // Create a new tracing::Fmt layer to print the logs to stdout. It has a
-    // default filter of `info` level and above, and `debug` and above for logs
-    // from OpenTelemetry crates. The filter levels can be customized as needed.
-    let filter_fmt =
-        EnvFilter::new(log_level).add_directive("opentelemetry=debug".parse().unwrap());
-    let fmt_layer =
-        tracing_subscriber::fmt::layer().with_thread_names(true).compact().with_filter(filter_fmt);
-
-    tracing_subscriber::registry().with(fmt_layer).init();
-}
 
 #[derive(Parser)]
 #[command(author, about, long_about = None)]
@@ -42,14 +27,15 @@ enum Commands {
 async fn main() {
     dotenv().ok();
     let cli = Cli::parse();
-    init_telemetry(cli.verbose);
+    let env = std::env::var("ENV").unwrap_or_else(|_| "development".to_string());
+    let guard = init_subscriber(cli.verbose, &env);
 
     match &cli.command {
         Commands::Serve => {
             let app = create_app();
             let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
             info!("Listening on {}", listener.local_addr().unwrap());
-            axum::serve(listener, app).await.unwrap();
+            axum::serve(listener, app).with_graceful_shutdown(shutdown_signal()).await.unwrap();
         }
         Commands::Migrate => {
             run_migrations().await;
@@ -58,4 +44,31 @@ async fn main() {
             info!("Version: {}", env!("CARGO_PKG_VERSION"));
         }
     }
+
+    println!("HIDER SHUTDOWN");
+    guard.shutdown();
+}
+
+async fn shutdown_signal() {
+    let ctrl_c = async {
+        tokio::signal::ctrl_c().await.expect("failed to install Ctrl+C handler");
+    };
+
+    #[cfg(unix)]
+    let terminate = async {
+        tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+            .expect("failed to install signal handler")
+            .recv()
+            .await;
+    };
+
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+
+    tokio::select! {
+        _ = ctrl_c => {},
+        _ = terminate => {},
+    }
+
+    info!("Signal received, starting graceful shutdown");
 }

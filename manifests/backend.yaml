@@ -18,8 +18,14 @@ spec:
           ports:
           - containerPort: 3000
           env:
+          # - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          #   value: "http://otel-collector:4318"
+          - name: OTEL_EXPORTER_OTLP_ENDPOINT
+            value: "https://otel.theslash.ros.io"
           - name: PERMISSIVE_CORS
             value: "true"
+          - name: RUST_LOG
+            value: "debug"
 ---
 apiVersion: v1
 kind: Service

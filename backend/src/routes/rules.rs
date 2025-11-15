@@ -9,6 +9,7 @@ use lazy_static::lazy_static;
 use serde::Serialize;
 use serde_json::Value;
 use serde_yaml;
+use tracing::info;
 
 lazy_static! {
     static ref RULE_SCHEMA: Validator = {
@@ -30,6 +31,7 @@ pub fn create_route() -> Router {
 }
 
 async fn get_rules() -> Json<Vec<Rule>> {
+    info!("Get rules!!");
     Json(get_dummy_rules())
 }
 

@@ -117,10 +117,10 @@ const maturityColor = computed(() => (maturity: RuleSpec['maturity']) => {
           </div>
           <div class="flex items-center gap-x-2">
             <Flame v-if="rule.is_firing" class="h-5 w-5 text-destructive" />
-            <Tooltip v-if="rule.spec.enabled" :text="`Last checked: ${formatLastChecked(rule.last_checked_at)}`">
-              <ShieldCheck class="h-5 w-5 text-success" />
+            <Tooltip v-if="rule.enabled" :text="`Last checked: ${formatLastChecked(rule.last_checked_at)}`">
+              <ShieldCheck @click="ruleStore.toggleRule(rule.id, rule.enabled)" class="h-5 w-5 text-success cursor-pointer" />
             </Tooltip>
-            <ShieldOff v-else class="h-5 w-5 text-muted-foreground" />
+            <ShieldOff v-else @click="ruleStore.toggleRule(rule.id, rule.enabled)" class="h-5 w-5 text-muted-foreground cursor-pointer" />
           </div>
         </div>
         <p class="text-sm text-muted-foreground">{{ rule.spec.rule_description }}</p>

@@ -25,6 +25,20 @@ export const useRuleStore = defineStore('rules', {
         this.loading = false
       }
     },
+    async toggleRule(ruleId: string, enabled: boolean) {
+      const endpoint = enabled ? `/rules/${ruleId}/disable` : `/rules/${ruleId}/enable`;
+      try {
+        const response = await apiClient.post(endpoint);
+        const updatedRule = response.data as ApiRule;
+        const ruleIndex = this.rules.findIndex(r => r.id === ruleId);
+        if (ruleIndex !== -1) {
+          this.rules[ruleIndex] = updatedRule;
+        }
+      } catch (e) {
+        console.error("Failed to toggle rule", e);
+        // Optionally, set an error state to show in the UI
+      }
+    },
     async importRules(yamlContent: string) {
       // This action will be called from the component
       // It returns the response data to the component for handling status messages

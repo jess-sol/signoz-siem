@@ -5,7 +5,6 @@ import { User, Clock, RefreshCw, MessageSquare } from 'lucide-vue-next'
 import { useCaseStore, type CaseStatus, type CasePriority } from '@/stores/cases'
 import { formatDistanceToNow } from 'date-fns'
 import Slideover from '@/components/ui/Slideover.vue'
-import CaseSlideover from '@/components/cases/CaseSlideover.vue'
 
 const caseStore = useCaseStore()
 const router = useRouter()

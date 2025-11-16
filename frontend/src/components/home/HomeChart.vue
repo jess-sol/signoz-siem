@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { VisXYContainer, VisLine, VisAxis } from '@unovis/vue'
-import { Axis } from '@unovis/ts'
 import { timeFormat } from 'd3-time-format'
 
+import type { TimeSeriesData } from '@/types/generated'
+
 defineProps<{
-  data: { timestamp: string, value: number }[]
+  data: TimeSeriesData[]
   alt?: string
 }>()
+
+const y = (d: TimeSeriesData) => Number(d.value)
+const x = (d: TimeSeriesData) => new Date(d.timestamp)
+
 
 const tickFormat = (date: Date) => timeFormat('%b')(date)
 </script>
@@ -15,11 +20,11 @@ const tickFormat = (date: Date) => timeFormat('%b')(date)
   <VisXYContainer
     height="20rem"
     :data="data"
-    :x="(d: any) => d.timestamp"
-    :y="(d: any) => d.value"
+    :x="x"
+    :y="y"
     :aria-label="alt"
   >
-    <VisLine :x="(d: any) => d.timestamp" :y="(d: any) => d.value" />
+    <VisLine :x="x" :y="y" />
     <VisAxis type="x" :tick-format="tickFormat" />
     <VisAxis type="y" />
   </VisXYContainer>

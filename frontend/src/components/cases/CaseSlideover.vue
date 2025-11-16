@@ -90,7 +90,7 @@ const getAlertTagClass = (tag: AlertTag) => {
       <!-- Timeline -->
       <div class="relative">
         <div>
-          <template v-for="(item, index) in caseStore.selectedCase.timeline" :key="item.id">
+          <template v-for="item in caseStore.selectedCase.timeline" :key="item.id">
             <div class="timeline-item relative py-2 first:pt-0 last:pb-0">
               <div class="line"></div>
 

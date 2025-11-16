@@ -10,8 +10,9 @@ const pageTitle = computed(() => {
   }
   const matched = route.matched
   for (let i = matched.length - 1; i >= 0; i--) {
-    if (matched[i].name) {
-      return matched[i].name as string
+    const record = matched[i]
+    if (record && record.name) {
+      return record.name as string
     }
   }
   return 'Security Information & Event Management'

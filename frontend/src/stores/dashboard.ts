@@ -1,18 +1,18 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import apiClient from '@/api/client'
-import type { DashboardMetrics, TimeSeriesData, DashboardStats } from '@/types/dashboard'
+import type { DashboardMetrics, TimeSeriesData, DashboardStats } from '@/types/generated'
 
 export const useDashboardStore = defineStore('dashboard', () => {
   const loading = ref(false)
-  const eventVolume = ref<{ timestamp: Date, value: number }[]>([])
-  const alertTrends = ref<{ timestamp: Date, value: number }[]>([])
+  const eventVolume = ref<TimeSeriesData[]>([])
+  const alertTrends = ref<TimeSeriesData[]>([])
 
   const stats = ref<DashboardStats>({
-    totalEvents: { value: 0, subtext: '' },
-    activeAlerts: { value: 0, subtext: '' },
-    openCases: { value: 0, subtext: '' },
-    resolvedCases: { value: 0, subtext: '' },
+    totalEvents: { value: BigInt(0), subtext: '' },
+    activeAlerts: { value: BigInt(0), subtext: '' },
+    openCases: { value: BigInt(0), subtext: '' },
+    resolvedCases: { value: BigInt(0), subtext: '' },
   })
 
   async function fetchDashboardMetrics() {
@@ -21,8 +21,8 @@ export const useDashboardStore = defineStore('dashboard', () => {
       const response = await apiClient.get<DashboardMetrics>('/dashboard')
       const data = response.data
 
-      eventVolume.value = data.eventVolume.map(d => ({ ...d, timestamp: new Date(d.timestamp) }))
-      alertTrends.value = data.alertTrends.map(d => ({ ...d, timestamp: new Date(d.timestamp) }))
+      eventVolume.value = data.eventVolume
+      alertTrends.value = data.alertTrends
 
       stats.value = data.stats
     } catch (error) {

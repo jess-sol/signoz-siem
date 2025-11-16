@@ -4,7 +4,6 @@ import { useRoute } from 'vue-router'
 import { useAlertStore, type AlertStatus, type AlertSeverity } from '@/stores/alerts'
 import { formatDistanceToNow } from 'date-fns'
 import { Clock, Server, Link, Plus } from 'lucide-vue-next'
-import Button from '@/components/ui/Button.vue'
 import Dropdown from '@/components/ui/Dropdown.vue'
 
 const alertStore = useAlertStore()

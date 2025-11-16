@@ -1,5 +1,5 @@
 use crate::{
-    api::rule::{Rule as ApiRule, from_yaml},
+    api::rules::{from_yaml, ApiRule},
     db::rule as db_rule,
     routes::AppState,
 };

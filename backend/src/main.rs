@@ -78,7 +78,8 @@ async fn main() {
             // You don't need to specify `GenericType` or `MyEnum` because they are referenced by `TypeOne`
             let types = types
                 .register::<api::alert::Alert>()
-                .register::<api::rule::Rule>()
+                .register::<api::rules::ApiRule>()
+                .register::<api::rules::RuleSpec>()
                 .register::<api::dashboard::TimeSeriesData>()
                 .register::<api::dashboard::Stat>()
                 .register::<api::dashboard::DashboardMetrics>()

@@ -1,4 +1,5 @@
 pub mod error;
+pub use error::Error as ClientError;
 pub mod models;
 
 use self::{

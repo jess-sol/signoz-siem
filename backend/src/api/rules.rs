@@ -2,8 +2,9 @@ use crate::db::rule::Rule as DbRule;
 use crate::signoz::models::v5_request::{
     Aggregation, CompositeQuery, ExpressionAggregation, Filter, Query, QueryRangeV5Request,
 };
+use crate::signoz::ClientError;
 use chrono::{Duration, Utc};
-use jsonschema::{Validator, draft202012};
+use jsonschema::{draft202012, Validator};
 use lazy_static::lazy_static;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -52,8 +53,19 @@ lazy_static! {
     };
 }
 
+use uuid::Uuid;
+
 #[derive(Debug, Serialize, Deserialize, PartialEq, Clone, Type, Default)]
-pub struct Rule {
+pub struct ApiRule {
+    #[specta(type = String)]
+    pub id: Uuid,
+    pub spec: RuleSpec,
+    pub last_checked_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub is_firing: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize, PartialEq, Clone, Type, Default)]
+pub struct RuleSpec {
     pub enabled: bool,
     pub rule_description: String,
     pub rule_name: String,
@@ -68,21 +80,13 @@ pub struct Rule {
     pub references: Vec<String>,
 }
 
-impl From<DbRule> for Rule {
+impl From<DbRule> for ApiRule {
     fn from(db_rule: DbRule) -> Self {
         Self {
-            enabled: db_rule.enabled,
-            rule_description: db_rule.rule.rule_description,
-            rule_name: db_rule.rule.rule_name,
-            rule_type: db_rule.rule.rule_type,
-            maturity: db_rule.rule.maturity,
-            minimum_window: db_rule.rule.minimum_window,
-            rule_severity: db_rule.rule.rule_severity,
-            mitre: db_rule.rule.mitre,
-            query_type: db_rule.rule.query_type,
-            integration: db_rule.rule.integration,
-            query: db_rule.rule.query,
-            references: db_rule.rule.references,
+            id: db_rule.id,
+            spec: db_rule.rule,
+            last_checked_at: db_rule.last_checked_at,
+            is_firing: db_rule.is_firing,
         }
     }
 }
@@ -104,14 +108,14 @@ pub struct RuleBuilder {
 }
 
 impl RuleBuilder {
-    pub fn build(self, index: usize) -> Result<Rule, RulesError> {
+    pub fn build(self, index: usize) -> Result<RuleSpec, RulesError> {
         let json_value = serde_json::to_value(&self).unwrap();
 
         RULE_SCHEMA
             .validate(&json_value)
             .map_err(|e| RulesError::RuleValidation { source: Box::new(e.to_owned()), index })?;
 
-        Ok(Rule {
+        Ok(RuleSpec {
             enabled: self.enabled.unwrap_or(true),
             rule_description: self.rule_description,
             rule_name: self.rule_name,
@@ -128,7 +132,7 @@ impl RuleBuilder {
     }
 }
 
-pub fn from_yaml(body: &str) -> Result<Vec<Rule>, RulesError> {
+pub fn from_yaml(body: &str) -> Result<Vec<RuleSpec>, RulesError> {
     if body.trim().is_empty() {
         return Err(RulesError::EmptyYaml);
     }
@@ -152,17 +156,24 @@ pub fn from_yaml(body: &str) -> Result<Vec<Rule>, RulesError> {
     Ok(validated_rules)
 }
 
-pub fn from_yaml_file(path: impl AsRef<Path>) -> Result<Vec<Rule>, RuleConstructionError> {
+pub fn from_yaml_file(path: impl AsRef<Path>) -> Result<Vec<RuleSpec>, RuleConstructionError> {
     let mut file = File::open(path.as_ref()).context(FileReadSnafu { path: path.as_ref() })?;
     let mut contents = String::new();
     file.read_to_string(&mut contents).context(FileReadSnafu { path: path.as_ref() })?;
     Ok(from_yaml(&contents)?)
 }
 
-impl Rule {
+#[derive(Debug, Snafu)]
+pub enum RuleCheckError {
+    #[snafu(display("Failed to query signoz: {source}"))]
+    SignozQuery { source: ClientError },
+}
+
+impl RuleSpec {
     pub async fn check(
-        &self, signoz_client: &crate::signoz::Client,
-    ) -> Result<bool, Box<dyn std::error::Error>> {
+        &self,
+        signoz_client: &crate::signoz::Client,
+    ) -> Result<bool, RuleCheckError> {
         let end = Utc::now();
         let start = end - Duration::minutes(5);
 
@@ -171,7 +182,9 @@ impl Rule {
         let query = Query::builder()
             .name("A".to_string())
             .signal("logs".to_string())
-            .filter(Filter { expression: filter_expression })
+            .filter(Filter {
+                expression: filter_expression,
+            })
             .limit(1)
             .aggregations(vec![Aggregation::Expression(ExpressionAggregation {
                 expression: "count()".to_string(),
@@ -179,14 +192,19 @@ impl Rule {
             })])
             .build();
 
-        let composite_query = CompositeQuery { queries: vec![query] };
+        let composite_query = CompositeQuery {
+            queries: vec![query],
+        };
 
         let request = QueryRangeV5Request::new(
             start.timestamp_nanos_opt().unwrap_or_default(),
             end.timestamp_nanos_opt().unwrap_or_default(),
             composite_query,
         );
-        let response = signoz_client.query_range_v5(&request).await?;
+        let response = signoz_client
+            .query_range_v5(&request)
+            .await
+            .context(SignozQuerySnafu)?;
 
         if let Some(aggregations) = &response.data.results[0].aggregations
             && !aggregations.is_empty()

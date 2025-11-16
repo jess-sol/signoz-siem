@@ -3,39 +3,39 @@ kind: Config
 deploy:
   kubectl:
     manifests:
-      - manifests/*
+    - manifests/*
 build:
   artifacts:
-    - image: signoz-siem-frontend
-      context: frontend
-      docker:
-        dockerfile: Dockerfile.dev
-      sync:
-        infer:
-        - 'src/**/*.js'
-        - 'src/**/*.ts'
-        - 'src/**/*.vue'
-        - 'src/**/*.css'
-    - image: signoz-siem-backend
-      context: .
-      docker:
-        dockerfile: backend/Dockerfile.dev
-      sync:
-        infer:
-        - 'backend/Cargo.*'
-        - 'backend/src/**/*.rs'
+  - image: signoz-siem-frontend
+    context: frontend
+    docker:
+      dockerfile: Dockerfile.dev
+    sync:
+      infer:
+      - 'src/**/*.js'
+      - 'src/**/*.ts'
+      - 'src/**/*.vue'
+      - 'src/**/*.css'
+  - image: signoz-siem-backend
+    context: .
+    docker:
+      dockerfile: backend/Dockerfile.dev
+    sync:
+      infer:
+      - 'backend/Cargo.*'
+      - 'backend/src/**/*.rs'
 portForward:
-  - resourceType: service
-    resourceName: frontend
-    port: 5173
-    localPort: 5173
-    address: 0.0.0.0
-  - resourceType: service
-    resourceName: backend
-    port: 3000
-    localPort: 3000
-    address: 0.0.0.0
-  - resourceType: service
-    resourceName: postgres
-    port: 5432
-    localPort: 5432
+- resourceType: service
+  resourceName: frontend
+  port: 5173
+  localPort: 5173
+  address: 0.0.0.0
+- resourceType: service
+  resourceName: backend
+  port: 3000
+  localPort: 3000
+  address: 0.0.0.0
+- resourceType: service
+  resourceName: postgres
+  port: 5432
+  localPort: 5432

@@ -1,6 +1,6 @@
 use crate::{
-    api::rule::{from_yaml, Rule as ApiRule},
-    db::rule as DbModelRule,
+    api::rule::{Rule as ApiRule, from_yaml},
+    db::rule as db_rule,
     routes::AppState,
 };
 
@@ -23,7 +23,7 @@ pub fn create_router() -> Router<AppState> {
 }
 
 async fn get_rules(State(state): State<AppState>) -> Result<Json<Vec<ApiRule>>, StatusCode> {
-    sqlx::query_as::<_, DbModelRule::Rule>("SELECT * FROM rules")
+    sqlx::query_as::<_, db_rule::Rule>("SELECT * FROM rules")
         .fetch_all(&state.db_pool)
         .await
         .map(|db_rules| {
@@ -64,7 +64,7 @@ async fn import_rules(
     };
 
     for rule in rules {
-        if let Err(e) = DbModelRule::create(&mut transaction, true, rule).await {
+        if let Err(e) = db_rule::create(&mut transaction, true, rule).await {
             tracing::error!("Failed to create rule: {}", e);
             if let Err(rollback_err) = transaction.rollback().await {
                 tracing::error!("Failed to rollback transaction: {}", rollback_err);

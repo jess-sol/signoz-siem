@@ -13,19 +13,27 @@ spec:
         app: backend
     spec:
       containers:
-        - name: backend
-          image: signoz-siem-backend
-          ports:
-          - containerPort: 3000
-          env:
-          # - name: OTEL_EXPORTER_OTLP_ENDPOINT
-          #   value: "http://otel-collector:4318"
-          # - name: OTEL_EXPORTER_OTLP_ENDPOINT
-          #   value: "https://otel.theslash.ros.io"
-          - name: PERMISSIVE_CORS
-            value: "true"
-          - name: RUST_LOG
-            value: "info"
+      - name: backend
+        image: signoz-siem-backend
+        command: ['sh', '-c']
+        args:
+          - |
+            cargo run migrate
+            exec cargo watch -x 'run serve'
+
+        ports:
+        - containerPort: 3000
+        env:
+        # - name: OTEL_EXPORTER_OTLP_ENDPOINT
+        #   value: "http://otel-collector:4318"
+        # - name: OTEL_EXPORTER_OTLP_ENDPOINT
+        #   value: "https://otel.theslash.ros.io"
+        - name: DATABASE_URL
+          value: postgres://postgres:postgres@postgres/app
+        - name: PERMISSIVE_CORS
+          value: "true"
+        - name: RUST_LOG
+          value: "info"
 ---
 apiVersion: v1
 kind: Service

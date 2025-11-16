@@ -1,14 +1,13 @@
-use crate::signoz::Client as SignozClient;
+use crate::routes::AppState;
 use axum::{extract::State, routing::get, Json, Router};
 use serde_json::{json, Value};
 
-pub fn create_router(signoz_client: SignozClient) -> Router {
+pub fn create_router() -> Router<AppState> {
     Router::new()
         .route("/dashboard", get(get_dashboard_metrics))
-        .with_state(signoz_client)
 }
 
-async fn get_dashboard_metrics(_client: State<SignozClient>) -> Json<Value> {
+async fn get_dashboard_metrics(_client: State<AppState>) -> Json<Value> {
     let data = json!({
         "eventVolume": [
             { "name": "2023-01-01", "total": 65 },

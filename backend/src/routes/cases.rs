@@ -1,3 +1,4 @@
+use crate::routes::AppState;
 use axum::{
     extract::Path,
     http::StatusCode,
@@ -10,7 +11,7 @@ use serde::Deserialize;
 
 use crate::models::api::case::{Case, CasePriority, CaseStatus, TimelineItem, TimelineItemType, AlertTag};
 
-pub fn create_router() -> Router {
+pub fn create_router() -> Router<AppState> {
     Router::new()
         .route("/cases", get(get_all_cases).post(create_case))
         .route("/cases/{id}", get(get_case).put(update_case).delete(delete_case))

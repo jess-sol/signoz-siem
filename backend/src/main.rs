@@ -1,4 +1,5 @@
-use backend::{api, create_app, observability::init_subscriber, run_migrations, signoz};
+
+use backend::{api, create_app, observability::init_subscriber, run_migrations, signoz, rules};
 use clap::{Parser, Subcommand};
 use dotenvy::dotenv;
 use specta::TypeCollection;
@@ -56,9 +57,14 @@ async fn main() {
                 .await
                 .expect("Failed to create pool.");
             let signoz_client = signoz::Client::builder().build().unwrap();
-            let app = create_app(signoz_client, pool);
+            let app = create_app(signoz_client, pool.clone());
             let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
             info!("Listening on {}", listener.local_addr().unwrap());
+
+            tokio::spawn(async {
+                rules::start_polling(pool).await;
+            });
+
             axum::serve(listener, app).with_graceful_shutdown(shutdown_signal()).await.unwrap();
         }
         Commands::Migrate => {

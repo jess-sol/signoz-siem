@@ -67,3 +67,9 @@ pub async fn create(
     .fetch_one(&mut **transaction)
     .await
 }
+
+pub async fn get_all(pool: &sqlx::PgPool) -> Result<Vec<Rule>, sqlx::Error> {
+    sqlx::query_as::<_, Rule>("SELECT * FROM rules")
+        .fetch_all(pool)
+        .await
+}

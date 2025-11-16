@@ -23,8 +23,7 @@ pub fn create_router() -> Router<AppState> {
 }
 
 async fn get_rules(State(state): State<AppState>) -> Result<Json<Vec<ApiRule>>, StatusCode> {
-    sqlx::query_as::<_, db_rule::Rule>("SELECT * FROM rules")
-        .fetch_all(&state.db_pool)
+    db_rule::get_all(&state.db_pool)
         .await
         .map(|db_rules| {
             let rules = db_rules

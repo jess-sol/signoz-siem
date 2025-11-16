@@ -51,7 +51,7 @@ lazy_static! {
     };
 }
 
-#[derive(Debug, Serialize, Deserialize, PartialEq, Clone, Type)]
+#[derive(Debug, Serialize, Deserialize, PartialEq, Clone, Type, Default)]
 pub struct Rule {
     pub enabled: bool,
     pub rule_description: String,

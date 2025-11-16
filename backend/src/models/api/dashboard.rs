@@ -2,7 +2,7 @@ use chrono::{DateTime, Utc};
 use serde::Serialize;
 use specta::Type;
 
-#[derive(Debug, Serialize, Type)]
+#[derive(Debug, Serialize, Type, Clone)]
 pub struct TimeSeriesData {
     pub timestamp: DateTime<Utc>,
     pub value: i64,

@@ -116,12 +116,12 @@ pub enum Query {
         step_interval: Option<u64>,
         aggregations: Vec<Aggregation>,
         filter: Filter,
-        #[serde(skip_serializing_if = "Option::is_none")]
-        group_by: Option<Vec<GroupBy>>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        group_by: Vec<GroupBy>,
         #[serde(skip_serializing_if = "Option::is_none")]
         having: Option<Filter>,
-        #[serde(skip_serializing_if = "Option::is_none")]
-        order: Option<Vec<Order>>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        order: Vec<Order>,
         #[serde(skip_serializing_if = "Option::is_none")]
         limit: Option<u64>,
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -130,10 +130,10 @@ pub enum Query {
         cursor: Option<String>,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         disabled: bool,
-        #[serde(skip_serializing_if = "Option::is_none")]
-        select_fields: Option<Vec<SelectField>>,
-        #[serde(skip_serializing_if = "Option::is_none")]
-        functions: Option<Vec<Function>>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        select_fields: Vec<SelectField>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        functions: Vec<Function>,
         #[serde(skip_serializing_if = "Option::is_none")]
         legend: Option<String>,
     },
@@ -147,15 +147,15 @@ impl Default for Query {
             step_interval: None,
             aggregations: vec![],
             filter: Filter::default(),
-            group_by: None,
+            group_by: Vec::new(),
             having: None,
-            order: None,
+            order: Vec::new(),
             limit: None,
             offset: None,
             cursor: None,
             disabled: false,
-            select_fields: None,
-            functions: None,
+            select_fields: Vec::new(),
+            functions: Vec::new(),
             legend: None,
         }
     }
@@ -229,15 +229,15 @@ impl BuilderQueryBuilder {
             step_interval: self.step_interval,
             aggregations: self.aggregations,
             filter: self.filter,
-            group_by: self.group_by,
+            group_by: self.group_by.unwrap_or_default(),
             having: self.having,
-            order: self.order,
+            order: self.order.unwrap_or_default(),
             limit: self.limit,
             offset: self.offset,
             cursor: self.cursor,
             disabled: self.disabled,
-            select_fields: self.select_fields,
-            functions: self.functions,
+            select_fields: self.select_fields.unwrap_or_default(),
+            functions: self.functions.unwrap_or_default(),
             legend: self.legend,
         }
     }
@@ -347,10 +347,10 @@ pub struct QueryResult {
     pub query_name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next_cursor: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub aggregations: Option<Vec<AggregationResult>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rows: Option<Vec<Row>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub aggregations: Vec<AggregationResult>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rows: Vec<Row>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]

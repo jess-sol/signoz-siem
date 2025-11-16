@@ -58,7 +58,7 @@ impl Client {
         ClientBuilder::from_env()
     }
 
-    fn new(base_url: String, api_key: Option<String>) -> Self {
+    pub fn new(base_url: String, api_key: Option<String>) -> Self {
         Self { client: HttpClient::new(), base_url, api_key }
     }
 

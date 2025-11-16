@@ -347,8 +347,8 @@ pub struct QueryResult {
     pub query_name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next_cursor: Option<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub aggregations: Vec<AggregationResult>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub aggregations: Option<Vec<AggregationResult>>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rows: Vec<Row>,
 }

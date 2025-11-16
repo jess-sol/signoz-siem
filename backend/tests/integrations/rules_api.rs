@@ -1,9 +1,8 @@
-mod common;
-
 use axum_test::TestServer;
-use common::TracingTestContext;
 use serde_json::Value;
 use test_context::test_context;
+
+use crate::common::TracingTestContext;
 
 /// Test the `GET /api/rules` endpoint.
 ///

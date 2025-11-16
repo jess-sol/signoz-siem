@@ -1,0 +1,21 @@
+---
+rule_description: Identifies file permission modifications in common writable directories by a non-root user. Adversaries often drop files or payloads into a writable directory and change permissions prior to execution.
+rule_name: file_permission_modification_in_writable_directory
+maturity: stable
+minimum_window: 5m
+rule_severity: low
+mitre: [T1222]
+query_type: signoz_v5
+integration: [tetragon]
+query:
+- process_exec EXISTS
+- process_exec.process.binary LIKE '%/chmod' OR process_exec.process.binary LIKE '%/chattr' OR process_exec.process.binary LIKE '%/chgrp' OR process_exec.process.binary LIKE '%/chown'
+- process_exec.process.cwd IN ['/dev/shm', '/tmp', '/var/tmp']
+- process_exec.parent.binary NOT LIKE '%/apt-key'
+- process_exec.parent.binary NOT LIKE '%/java'
+- process_exec.parent.binary NOT LIKE '%/pilot'
+- process_exec.parent.binary NOT LIKE '%/PassengerAgent'
+- process_exec.parent.binary NOT LIKE '%/nginx'
+
+references:
+- https://github.com/elastic/detection-rules/blob/main/rules/linux/defense_evasion_file_mod_writable_dir.toml

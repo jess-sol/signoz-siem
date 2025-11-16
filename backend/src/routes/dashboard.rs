@@ -69,7 +69,7 @@ async fn get_dashboard_metrics(
         .results
         .iter()
         .find(|r| r.query_name == "A")
-        .and_then(|result| result.aggregations.get(0))
+        .and_then(|result| result.aggregations.as_ref().and_then(|a| a.get(0)))
         .map_or(&[][..], |aggregation| aggregation.series.as_slice());
 
     let alert_trends_series = result
@@ -77,7 +77,7 @@ async fn get_dashboard_metrics(
         .results
         .iter()
         .find(|r| r.query_name == "B")
-        .and_then(|result| result.aggregations.get(0))
+        .and_then(|result| result.aggregations.as_ref().and_then(|a| a.get(0)))
         .map_or(&[][..], |aggregation| aggregation.series.as_slice());
 
     let event_volume_data: Result<Vec<TimeSeriesData>, _> = event_volume_series

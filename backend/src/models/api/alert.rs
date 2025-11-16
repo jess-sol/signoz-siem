@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
+use specta::Type;
 
-#[derive(Debug, Serialize, Deserialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone, Type)]
 pub enum AlertSeverity {
     Critical,
     High,
@@ -8,7 +9,7 @@ pub enum AlertSeverity {
     Low,
 }
 
-#[derive(Debug, Serialize, Deserialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone, Type)]
 pub enum AlertStatus {
     New,
     Acknowledged,
@@ -16,7 +17,7 @@ pub enum AlertStatus {
     Resolved,
 }
 
-#[derive(Debug, Serialize, Deserialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone, Type)]
 pub struct Alert {
     pub id: i32,
     pub title: String,

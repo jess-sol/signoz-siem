@@ -1,6 +1,7 @@
 use serde::Serialize;
+use specta::Type;
 
-#[derive(Debug, Serialize, Clone)]
+#[derive(Debug, Serialize, Clone, Type)]
 pub enum RuleSeverity {
     Low,
     Medium,
@@ -8,7 +9,7 @@ pub enum RuleSeverity {
     Critical,
 }
 
-#[derive(Debug, Serialize, Clone)]
+#[derive(Debug, Serialize, Clone, Type)]
 pub struct Rule {
     pub id: i32,
     pub title: String,

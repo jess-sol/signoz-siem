@@ -24,6 +24,13 @@ lazy_static = "1.4.0"
 clap = { version = "4.5.4", features = ["derive"] }
 dotenvy = "0.15.7"
 uuid = { version = "1.8.0", features = ["v4", "serde"] }
+specta = { version = "2.0.0-rc.22", features = [
+  "derive",
+  "chrono",
+  "bigdecimal",
+] }
+specta-typescript = "0.0.9"
+
 
 # Tracing facade
 tracing = "0.1"
@@ -57,6 +64,8 @@ tokio = { version = "1", features = ["macros"] }
 serde_json = "1.0"
 test-context = "0.4.0"
 async-trait = "0.1.81"
+
+[build-dependencies]
 
 [features]
 integration = []

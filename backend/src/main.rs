@@ -1,6 +1,18 @@
-use backend::{create_app, observability::init_subscriber, run_migrations, signoz};
+use backend::{
+    create_app,
+    models::api::{
+        alert::Alert,
+        case::{Case, TimelineItem},
+        dashboard::{DashboardMetrics, DashboardStats, Stat, TimeSeriesData},
+        rule::Rule,
+    },
+    observability::init_subscriber,
+    run_migrations, signoz,
+};
 use clap::{Parser, Subcommand};
 use dotenvy::dotenv;
+use specta::TypeCollection;
+use specta_typescript::Typescript;
 use tracing::info;
 
 #[derive(Parser)]
@@ -24,6 +36,8 @@ enum Commands {
     Migrate,
     /// Prints version information
     Version,
+    /// Exports typescript types
+    ExportTypes,
 }
 
 #[tokio::main]
@@ -52,6 +66,24 @@ async fn main() {
         }
         Commands::Version => {
             info!("Version: {}", env!("CARGO_PKG_VERSION"));
+        }
+        Commands::ExportTypes => {
+            let mut types = TypeCollection::default();
+            // You don't need to specify `GenericType` or `MyEnum` because they are referenced by `TypeOne`
+            let types = types
+                .register::<Alert>()
+                .register::<Rule>()
+                .register::<TimeSeriesData>()
+                .register::<Stat>()
+                .register::<DashboardMetrics>()
+                .register::<DashboardStats>()
+                .register::<Case>()
+                .register::<TimelineItem>();
+
+            Typescript::default()
+                .bigint(specta_typescript::BigIntExportBehavior::BigInt)
+                .export_to("../frontend/src/types/generated.ts", types)
+                .unwrap();
         }
     }
 

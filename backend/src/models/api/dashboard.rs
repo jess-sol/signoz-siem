@@ -1,19 +1,20 @@
 use chrono::{DateTime, Utc};
 use serde::Serialize;
+use specta::Type;
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Type)]
 pub struct TimeSeriesData {
     pub timestamp: DateTime<Utc>,
     pub value: i64,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Type)]
 pub struct Stat {
     pub value: i64,
     pub subtext: String,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Type)]
 pub struct DashboardMetrics {
     #[serde(rename = "eventVolume")]
     pub event_volume: Vec<TimeSeriesData>,
@@ -22,7 +23,7 @@ pub struct DashboardMetrics {
     pub stats: DashboardStats,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Type)]
 pub struct DashboardStats {
     #[serde(rename = "totalEvents")]
     pub total_events: Stat,

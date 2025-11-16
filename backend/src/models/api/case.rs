@@ -1,7 +1,8 @@
 use serde::{Deserialize, Serialize};
+use specta::Type;
 use chrono::{DateTime, Utc};
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Type)]
 pub enum CaseStatus {
     New,
     InProgress,
@@ -9,7 +10,7 @@ pub enum CaseStatus {
     Closed,
 }
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Type)]
 pub enum CasePriority {
     Low,
     Medium,
@@ -17,7 +18,7 @@ pub enum CasePriority {
     Critical,
 }
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Type)]
 pub enum TimelineItemType {
     Comment,
     Event,
@@ -25,7 +26,7 @@ pub enum TimelineItemType {
     Analysis,
 }
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Type)]
 pub enum AlertTag {
     Critical,
     High,
@@ -33,7 +34,7 @@ pub enum AlertTag {
     Low,
 }
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Type)]
 pub struct TimelineItem {
     pub id: u32,
     pub created_at: DateTime<Utc>,
@@ -46,7 +47,7 @@ pub struct TimelineItem {
     pub tags: Option<Vec<AlertTag>>,
 }
 
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, Type)]
 pub struct Case {
     pub id: u32,
     pub title: String,

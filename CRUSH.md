@@ -1,5 +1,7 @@
 # CRUSH Application Specification
 
+IMPORTANT: Before using a version, ALWAYS check if it's the latest by searching. If unsure, use placeholder instead of version.
+
 This document outlines the specification for a backend Rust application and a frontend Vue.js application.
 
 ## Backend Rust Application
@@ -8,38 +10,36 @@ This document outlines the specification for a backend Rust application and a fr
 - **Web Framework**: Axum/Tower for building a REST API.
 - **Database**: PostgreSQL for data storage.
 - **Database Interface**: `sqlx` for asynchronous, compile-time checked SQL queries.
-- **Authentication**: Implement token-based authentication (e.g., JWT).
 
 ### Features
 1.  **REST API**:
-    *   Provide endpoints for user authentication (login, logout, registration).
-    *   Secure endpoints that require authentication.
     *   Endpoints for managing "cases".
         *   `GET /api/cases` - List all cases.
         *   `GET /api/cases/:id` - Get a single case.
         *   `POST /api/cases` - Create a new case (should be triggered by Signoz alerts).
         *   `PUT /api/cases/:id` - Update a case (e.g., change status, add notes).
         *   `DELETE /api/cases/:id` - Delete a case.
+    *   Endpoints for managing "rules".
+        *   `GET /api/rules` - List all rules.
+        *   `GET /api/rules/:id` - Get a single rule.
+        *   `POST /api/rules` - Create a new rule.
+        *   `PUT /api/rules/:id` - Update a rule.
+        *   `DELETE /api/rules/:id` - Delete a rule.
+    *   Endpoints for managing "alerts".
+        *   `POST /api/alerts` - Create a new alert (webhook from Signoz).
 
-2.  **Authentication**:
-    *   User registration with hashed passwords.
-    *   Login endpoint that returns a JWT.
-    *   Middleware to protect routes that require authentication.
-
-3.  **Database Schema**:
+2.  **Database Schema**:
     *   `users` table (id, username, password_hash, created_at).
     *   `cases` table (id, title, description, status, created_at, updated_at).
+    *   `rules` table (id, title, description, query, enabled, created_at, updated_at).
 
-4.  **Signoz Integration**:
-    *   Create an SDK module (`signoz_sdk.rs`) to query a Signoz instance.
+3.  **Signoz Integration**:
+    *   A `signoz` module to interact with a Signoz instance.
     *   The SDK should handle authentication with Signoz.
-    *   It should provide functions to query for anomalous alerts and other relevant data for the dashboard.
-    *   Implement a mechanism to automatically create a "case" when an anomalous alert is detected from Signoz. This could be a background worker or a webhook handler.
+    *   It provides functions to query for anomalous alerts and other relevant data for the dashboard.
+    *   A webhook handler at `/api/alerts` to receive alerts from Signoz and create cases.
 
 ## Frontend Vue.js Application
-
-IMPORTANT: Follow complete Nuxt UI guidelines from https://ui.nuxt.com/llms-full.txt
-IMPORTANT: This project uses the Nuxt prefix, *not* the default U prefix. Update all component names to match.
 
 ### Core Technologies
 - **Framework**: Vue.js (latest stable version).

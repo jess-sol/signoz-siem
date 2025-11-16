@@ -28,20 +28,7 @@ async fn get_rules(State(state): State<AppState>) -> Result<Json<Vec<ApiRule>>, 
         .map(|db_rules| {
             let rules = db_rules
                 .into_iter()
-                .map(|db_rule| ApiRule {
-                    enabled: db_rule.enabled,
-                    rule_description: db_rule.rule.rule_description,
-                    rule_name: db_rule.rule.rule_name,
-                    rule_type: db_rule.rule.rule_type,
-                    maturity: db_rule.rule.maturity,
-                    minimum_window: db_rule.rule.minimum_window,
-                    rule_severity: db_rule.rule.rule_severity,
-                    mitre: db_rule.rule.mitre,
-                    query_type: db_rule.rule.query_type,
-                    integration: db_rule.rule.integration,
-                    query: db_rule.rule.query,
-                    references: db_rule.rule.references,
-                })
+                .map(ApiRule::from)
                 .collect();
             Json(rules)
         })

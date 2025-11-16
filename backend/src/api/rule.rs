@@ -1,3 +1,4 @@
+use crate::db::rule::Rule as DbRule;
 use crate::signoz::models::v5_request::{
     Aggregation, CompositeQuery, ExpressionAggregation, Filter, Query, QueryRangeV5Request,
 };
@@ -65,6 +66,25 @@ pub struct Rule {
     pub integration: Vec<String>,
     pub query: Vec<String>,
     pub references: Vec<String>,
+}
+
+impl From<DbRule> for Rule {
+    fn from(db_rule: DbRule) -> Self {
+        Self {
+            enabled: db_rule.enabled,
+            rule_description: db_rule.rule.rule_description,
+            rule_name: db_rule.rule.rule_name,
+            rule_type: db_rule.rule.rule_type,
+            maturity: db_rule.rule.maturity,
+            minimum_window: db_rule.rule.minimum_window,
+            rule_severity: db_rule.rule.rule_severity,
+            mitre: db_rule.rule.mitre,
+            query_type: db_rule.rule.query_type,
+            integration: db_rule.rule.integration,
+            query: db_rule.rule.query,
+            references: db_rule.rule.references,
+        }
+    }
 }
 
 #[derive(Debug, Deserialize, Serialize)]

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { VisXYContainer, VisLine, VisAxis } from '@unovis/vue'
-import { differenceInHours } from 'date-fns'
+import { computed } from 'vue'
+import { VisXYContainer, VisLine, VisAxis, VisCrosshair, VisTooltip } from '@unovis/vue'
+import { differenceInHours, format, subHours } from 'date-fns'
 
 import type { TimeSeriesData } from '@/types/generated'
 
@@ -11,6 +12,12 @@ defineProps<{
 
 const y = (d: TimeSeriesData) => Number(d.value)
 const x = (d: TimeSeriesData) => new Date(d.timestamp)
+const color = (d: TimeSeriesData) => 'var(--color-primary)'
+
+const tickValues = computed(() => {
+  const now = new Date()
+  return Array.from({ length: 24 }, (_, i) => subHours(now, i))
+})
 
 const xTickFormat = (date: Date) => {
   const hours = differenceInHours(new Date(), date)
@@ -22,6 +29,13 @@ const yTickFormat = (value: number) => {
   }
   return value.toString()
 }
+
+const tooltipTemplate = (d: TimeSeriesData) => {
+  const date = new Date(d.timestamp)
+  const formattedTime = format(date, 'HH:MM')
+  const formattedValue = Number(d.value)
+  return `${formattedTime}<br/><span style="color: var(--color-primary)">events: ${formattedValue}</span>`
+}
 </script>
 
 <template>
@@ -32,13 +46,13 @@ const yTickFormat = (value: number) => {
     :y="y"
     :aria-label="alt"
   >
-    <VisLine :x="x" :y="y" />
+    <VisLine color="var(--color-primary)" :x="x" :y="y" />
     <VisAxis
       type="x"
       :gridLine="false"
       :tickLine="true"
       :tickFormat="xTickFormat"
-      :numTicks="24"
+      :tickValues="tickValues"
     />
     <VisAxis
       type="y"
@@ -46,6 +60,8 @@ const yTickFormat = (value: number) => {
       :tickLine="true"
       :tickFormat="yTickFormat"
     />
+    <VisCrosshair :template="tooltipTemplate" :color=color :strokeColor=color />
+    <VisTooltip />
   </VisXYContainer>
 </template>
 <style scoped>
@@ -53,9 +69,7 @@ const yTickFormat = (value: number) => {
 @reference "../../assets/main.css";
 
 .unovis-xy-container {
-  --vis-line-stroke-color: var(--color-primary);
   --vis-crosshair-line-stroke-color: var(--color-primary);
-  --vis-crosshair-circle-stroke-color: var(--color-background);
 
   --vis-axis-grid-color: var(--color-border);
   --vis-axis-tick-color: var(--color-border);

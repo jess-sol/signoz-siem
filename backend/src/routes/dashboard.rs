@@ -18,7 +18,9 @@ pub fn create_router() -> Router<AppState> {
 async fn get_dashboard_metrics(
     State(state): State<AppState>,
 ) -> Result<Json<DashboardMetrics>, StatusCode> {
-    let now = SystemTime::now();
+    let interval = Duration::from_secs(60 * 30);
+
+    let now = SystemTime::now() - interval;
     let end = now
         .duration_since(UNIX_EPOCH)
         .map_err(|e| {
@@ -33,7 +35,7 @@ async fn get_dashboard_metrics(
         .name("A")
         .signal("logs")
         .filter(Filter { expression: "log.file.name = 'tetragon.log'".to_string() })
-        .step_interval(3600) // 1 hour
+        .step_interval(interval.as_secs()) // 30 minutes
         .aggregations(vec![Aggregation::Expression(ExpressionAggregation {
             expression: "count()".to_string(),
             alias: Some("count".to_string()),
@@ -44,7 +46,7 @@ async fn get_dashboard_metrics(
         .name("B")
         .signal("logs")
         .filter(Filter { expression: "severity_number > 10".to_string() })
-        .step_interval(3600)
+        .step_interval(interval.as_secs()) // 30 minutes
         .aggregations(vec![Aggregation::Expression(ExpressionAggregation {
             expression: "count()".to_string(),
             alias: Some("count".to_string()),

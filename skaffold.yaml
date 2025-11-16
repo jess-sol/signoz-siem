@@ -22,8 +22,8 @@ build:
         dockerfile: backend/Dockerfile.dev
       sync:
         infer:
-        - 'Cargo.*'
-        - 'src/**/*.rs'
+        - 'backend/Cargo.*'
+        - 'backend/src/**/*.rs'
 portForward:
   - resourceType: service
     resourceName: frontend

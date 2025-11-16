@@ -4,7 +4,8 @@ use sqlx::postgres::PgRow;
 use sqlx::{FromRow, Postgres, Row, Transaction};
 use uuid::Uuid;
 
-use crate::api::rules::RuleSpec;
+use crate::rule_engine::RuleSpec;
+use specta::Type;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Rule {
@@ -48,6 +49,12 @@ impl<'r> FromRow<'r, PgRow> for Rule {
     }
 }
 
+#[derive(Debug, Serialize, Deserialize, PartialEq, Clone, Type, Default)]
+pub struct UpdateRule {
+    pub enabled: Option<bool>,
+    pub is_firing: Option<bool>,
+}
+
 #[allow(clippy::too_many_arguments)]
 pub async fn create(
     transaction: &mut Transaction<'_, Postgres>, enabled: bool, rule: RuleSpec,
@@ -75,26 +82,32 @@ pub async fn create(
 }
 
 pub async fn get_all(pool: &sqlx::PgPool) -> Result<Vec<Rule>, sqlx::Error> {
-    sqlx::query_as::<_, Rule>("SELECT * FROM rules")
-        .fetch_all(pool)
-        .await
+    sqlx::query_as::<_, Rule>("SELECT * FROM rules").fetch_all(pool).await
 }
 
-pub async fn set_status(
-    pool: &sqlx::PgPool, id: Uuid, is_firing: bool,
-) -> Result<(), sqlx::Error> {
-    sqlx::query("UPDATE rules SET is_firing = $1, last_checked_at = NOW() WHERE id = $2")
-        .bind(is_firing)
-        .bind(id)
-        .execute(pool)
-        .await?;
-    Ok(())
+pub async fn get(pool: &sqlx::PgPool, id: Uuid) -> Result<Rule, sqlx::Error> {
+    sqlx::query_as::<_, Rule>("SELECT * FROM rules WHERE id = $1").bind(id).fetch_one(pool).await
 }
 
-pub async fn set_failure(pool: &sqlx::PgPool, id: Uuid) -> Result<(), sqlx::Error> {
-    sqlx::query("UPDATE rules SET last_failure_at = NOW() WHERE id = $1")
-        .bind(id)
-        .execute(pool)
-        .await?;
-    Ok(())
+pub async fn partial_update(
+    pool: &sqlx::PgPool, id: Uuid, payload: &UpdateRule,
+) -> Result<Rule, sqlx::Error> {
+    let mut builder: sqlx::QueryBuilder<Postgres> =
+        sqlx::QueryBuilder::new("UPDATE rules SET updated_at = NOW()");
+
+    if let Some(enabled) = payload.enabled {
+        builder.push(", enabled = ");
+        builder.push_bind(enabled);
+    }
+
+    if let Some(is_firing) = payload.is_firing {
+        builder.push(", is_firing = ");
+        builder.push_bind(is_firing);
+    }
+
+    builder.push(" WHERE id = ");
+    builder.push_bind(id);
+    builder.push(" RETURNING *");
+
+    builder.build_query_as().fetch_one(pool).await
 }

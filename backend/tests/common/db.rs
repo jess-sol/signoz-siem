@@ -46,8 +46,19 @@ pub async fn create_test_db() -> (PgPool, String) {
         .await
         .expect("failed to create test db");
 
-    let db_pool =
-        PgPool::connect(&get_db_url(db_name.as_str())).await.expect("failed to connect to test db");
+    let db_pool = {
+        let mut tries = 0;
+        loop {
+            match PgPool::connect(&get_db_url(db_name.as_str())).await {
+                Ok(pool) => break pool,
+                Err(_e) if tries < 5 => {
+                    tries += 1;
+                    tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
+                }
+                Err(e) => panic!("failed to connect to test db: {}", e),
+            }
+        }
+    };
     sqlx::migrate!().run(&db_pool).await.expect("failed to run migrations");
     (db_pool, db_name)
 }

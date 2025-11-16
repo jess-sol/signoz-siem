@@ -61,9 +61,9 @@ async fn main() {
             let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
             info!("Listening on {}", listener.local_addr().unwrap());
 
-            tokio::spawn(async move {
-                rule_engine::start_polling(pool, signoz_client).await;
-            });
+            // tokio::spawn(async move {
+            //     rule_engine::start_polling(pool, signoz_client).await;
+            // });
 
             axum::serve(listener, app).with_graceful_shutdown(shutdown_signal()).await.unwrap();
         }
@@ -79,7 +79,7 @@ async fn main() {
             let types = types
                 .register::<api::alert::Alert>()
                 .register::<api::rules::ApiRule>()
-                .register::<api::rules::RuleSpec>()
+                .register::<rule_engine::RuleSpec>()
                 .register::<api::dashboard::TimeSeriesData>()
                 .register::<api::dashboard::Stat>()
                 .register::<api::dashboard::DashboardMetrics>()

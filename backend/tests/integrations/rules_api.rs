@@ -1,4 +1,5 @@
 use axum_test::TestServer;
+use backend::api::rules::ApiRule;
 use serde_json::Value;
 use test_context::test_context;
 
@@ -172,4 +173,104 @@ references:
     let body: Value = response.json();
     assert_eq!(body["success"], true);
     assert_eq!(body["message"], "ok");
+}
+
+/// Test the `PATCH /api/rules/:id` endpoint.
+///
+/// This test ensures that the endpoint returns a 200 OK status, and that the
+/// rule is correctly enabled or disabled.
+#[test_context(TracingTestContext)]
+#[tokio::test]
+async fn test_patch_rule(ctx: &mut TracingTestContext) {
+    let app = ctx.create_app();
+    let server = TestServer::new(app).unwrap();
+
+    // This YAML should match the structure in schemas/alert_rule.schema.json
+    let valid_rule_yaml = r#"
+rule_name: "valid_rule_for_testing"
+rule_description: "A valid rule for testing purposes."
+rule_type: "detection"
+rule_severity: "medium"
+maturity: "stable"
+query_type: "signoz_v5"
+minimum_window: "10m"
+query:
+    - "process_exec EXISTS"
+    - "process_exec.process.binary LIKE '%/bash'"
+mitre:
+    - T1059
+integration: []
+references:
+    - "https://example.com/rule"
+"#;
+
+    let response = server.post("/api/rules/import").text(valid_rule_yaml).await;
+    response.assert_status_ok();
+
+    let response = server.get("/api/rules").await;
+    response.assert_status_ok();
+    let body: Value = response.json();
+    let rules_array = body.as_array().unwrap();
+    assert_eq!(rules_array.len(), 1, "Rules array should contain 1 rule");
+
+    let rule_id = rules_array[0]["id"].as_str().unwrap();
+
+    // Disable the rule
+    let response = server
+        .patch(&format!("/api/rules/{}", rule_id))
+        .json(&serde_json::json!({ "enabled": false }))
+        .await;
+    response.assert_status_ok();
+
+    // Check that the rule is disabled
+    let response = server.get("/api/rules").await;
+    response.assert_status_ok();
+    let body: Value = response.json();
+    let rules_array = body.as_array().unwrap();
+    assert_eq!(rules_array.len(), 1, "Rules array should contain 1 rule");
+    assert_eq!(rules_array[0]["enabled"], false);
+
+    // Enable the rule
+    let response = server
+        .patch(&format!("/api/rules/{}", rule_id))
+        .json(&serde_json::json!({ "enabled": true }))
+        .await;
+    response.assert_status_ok();
+
+    // Check that the rule is enabled
+    let response = server.get("/api/rules").await;
+    response.assert_status_ok();
+    let body: Vec<ApiRule> = response.json();
+    assert_eq!(body.len(), 1, "Rules array should contain 1 rule");
+    assert!(body[0].enabled);
+
+    // Set is_firing to true
+    let response = server
+        .patch(&format!("/api/rules/{}", rule_id))
+        .json(&serde_json::json!({ "is_firing": true }))
+        .await;
+    response.assert_status_ok();
+
+    // Check that the rule is firing
+    let response = server.get("/api/rules").await;
+    response.assert_status_ok();
+    let body: Value = response.json();
+    let rules_array = body.as_array().unwrap();
+    assert_eq!(rules_array.len(), 1, "Rules array should contain 1 rule");
+    assert_eq!(rules_array[0]["is_firing"], true);
+
+    // Set is_firing to false
+    let response = server
+        .patch(&format!("/api/rules/{}", rule_id))
+        .json(&serde_json::json!({ "is_firing": false }))
+        .await;
+    response.assert_status_ok();
+
+    // Check that the rule is not firing
+    let response = server.get("/api/rules").await;
+    response.assert_status_ok();
+    let body: Value = response.json();
+    let rules_array = body.as_array().unwrap();
+    assert_eq!(rules_array.len(), 1, "Rules array should contain 1 rule");
+    assert_eq!(rules_array[0]["is_firing"], false);
 }

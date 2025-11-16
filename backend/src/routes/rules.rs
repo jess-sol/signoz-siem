@@ -1,16 +1,16 @@
 use crate::{
-    api::rules::{from_yaml, ApiRule},
-    db::rule as db_rule,
-    routes::AppState,
+    api::rules::ApiRule, db::rule as db_rule, db::rule::UpdateRule, routes::AppState,
+    rule_engine::from_yaml,
 };
 
 use axum::{
     Json, Router,
-    extract::State,
+    extract::{Path, State},
     http::StatusCode,
-    routing::{get, post},
+    routing::{get, patch, post},
 };
 use serde::Serialize;
+use uuid::Uuid;
 
 #[derive(Serialize)]
 struct ImportResponse {
@@ -19,23 +19,34 @@ struct ImportResponse {
 }
 
 pub fn create_router() -> Router<AppState> {
-    Router::new().route("/rules", get(get_rules)).route("/rules/import", post(import_rules))
+    Router::new()
+        .route("/rules", get(get_rules))
+        .route("/rules/import", post(import_rules))
+        .route("/rules/{id}", patch(patch_rule))
 }
 
 async fn get_rules(State(state): State<AppState>) -> Result<Json<Vec<ApiRule>>, StatusCode> {
     db_rule::get_all(&state.db_pool)
         .await
         .map(|db_rules| {
-            let rules = db_rules
-                .into_iter()
-                .map(ApiRule::from)
-                .collect();
+            let rules = db_rules.into_iter().map(ApiRule::from).collect();
             Json(rules)
         })
         .map_err(|e| {
             eprintln!("Failed to fetch rules: {}", e);
             StatusCode::INTERNAL_SERVER_ERROR
         })
+}
+
+async fn patch_rule(
+    State(state): State<AppState>, Path(id): Path<Uuid>, Json(payload): Json<UpdateRule>,
+) -> Result<StatusCode, StatusCode> {
+    db_rule::partial_update(&state.db_pool, id, &payload).await.map(|_| StatusCode::OK).map_err(
+        |e| {
+            eprintln!("Failed to update rule: {}", e);
+            StatusCode::INTERNAL_SERVER_ERROR
+        },
+    )
 }
 
 async fn import_rules(

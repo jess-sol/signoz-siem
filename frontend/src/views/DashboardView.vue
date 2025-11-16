@@ -48,7 +48,7 @@ const severityClasses: { [key: string]: string } = {
               Event Volume
             </h3>
           </template>
-          <HomeChart :data="eventVolume" />
+          <HomeChart :data="eventVolume" alt="security squiggles 😎" />
         </Card>
         <Card>
           <template #header>
@@ -56,7 +56,7 @@ const severityClasses: { [key: string]: string } = {
               Alert Trends
             </h3>
           </template>
-          <HomeChart :data="alertTrends" />
+          <HomeChart :data="alertTrends" alt="security squiggles 😎" />
         </Card>
       </div>
 

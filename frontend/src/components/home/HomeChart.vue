@@ -5,6 +5,7 @@ import { timeFormat } from 'd3-time-format'
 
 defineProps<{
   data: { name: Date, total: number }[]
+  alt?: string
 }>()
 
 const tickFormat = (date: Date) => timeFormat('%b')(date)
@@ -16,6 +17,7 @@ const tickFormat = (date: Date) => timeFormat('%b')(date)
     :data="data"
     :x="(d: any) => d.name"
     :y="(d: any) => d.total"
+    :aria-label="alt"
   >
     <VisLine :x="(d: any) => d.name" :y="(d: any) => d.total" />
     <VisAxis type="x" :tick-format="tickFormat" />

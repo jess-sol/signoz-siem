@@ -3,10 +3,10 @@
 # Using skaffold
 
 - Assume `skaffold dev` is running.
-- Don't try to run `cargo run serve`, instead connect to it at `http://localhost:3000`.
+- Don't try to run `cargo run serve`, instead run cargo check or connect to backend at `http://localhost:3000`.
 - Access logs for backend using `kubectl --context kind-kind logs deployment/backend`.
 - Access logs for frontend using `kubectl --context kind-kind logs deployment/frontend`.
-- Connect to frontend using `http://localhost:5173/`
+- Don't try to run `npm run dev`, instead run `npm build` or connect to frontend using `http://localhost:5173`.
 
 
 This document outlines the specification for a backend Rust application and a frontend Vue.js application.

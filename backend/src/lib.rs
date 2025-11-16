@@ -9,7 +9,6 @@ use tracing::{info, warn};
 pub mod models;
 pub mod observability;
 pub mod routes;
-pub mod rules;
 pub mod signoz;
 
 pub fn create_app(signoz_client: SignozClient, db_pool: sqlx::PgPool) -> Router {

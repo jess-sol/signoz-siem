@@ -1,49 +1,177 @@
-use serde::Serialize;
+use crate::signoz::models::v5_request::{
+    Aggregation, CompositeQuery, ExpressionAggregation, Filter, Query, QueryRangeV5Request,
+};
+use chrono::{Duration, Utc};
+use jsonschema::{Validator, draft202012};
+use lazy_static::lazy_static;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use snafu::{ResultExt, Snafu};
 use specta::Type;
+use std::fs::File;
+use std::io::Read;
+use std::path::{Path, PathBuf};
 
-#[derive(Debug, Serialize, Clone, Type)]
-pub enum RuleSeverity {
-    Low,
-    Medium,
-    High,
-    Critical,
+#[derive(Debug, Snafu)]
+pub enum RuleConstructionError {
+    #[snafu(display("Failed to read rule file from {path:?}"))]
+    FileRead { source: std::io::Error, path: PathBuf },
+
+    #[snafu(display("Rule Error: {source}"))]
+    Rules { source: RulesError },
 }
 
-#[derive(Debug, Serialize, Clone, Type)]
+impl From<RulesError> for RuleConstructionError {
+    fn from(source: RulesError) -> Self {
+        RuleConstructionError::Rules { source }
+    }
+}
+
+#[derive(Debug, Snafu)]
+pub enum RulesError {
+    #[snafu(display("Import failed: YAML content cannot be empty."))]
+    EmptyYaml,
+
+    #[snafu(display("Import failed: Invalid YAML format."))]
+    YamlParse { source: serde_yaml::Error },
+
+    #[snafu(display("Validation failed for rule #{index}: {source}"))]
+    RuleDeserialization { source: serde_yaml::Error, index: usize },
+
+    #[snafu(display("Validation failed for rule #{index}: {source}"))]
+    RuleValidation { source: Box<jsonschema::ValidationError<'static>>, index: usize },
+}
+
+lazy_static! {
+    static ref RULE_SCHEMA: Validator = {
+        let schema_str = include_str!("../../../../schemas/alert_rule.schema.json");
+        let schema_json: Value =
+            serde_json::from_str(schema_str).expect("Failed to parse schema JSON");
+        draft202012::options().build(&schema_json).expect("Failed to compile schema")
+    };
+}
+
+#[derive(Debug, Serialize, Deserialize, PartialEq, Clone, Type)]
 pub struct Rule {
-    pub id: i32,
-    pub title: String,
-    pub description: String,
-    pub severity: RuleSeverity,
-    pub enabled: bool,
-    pub created_at: String,
+    pub rule_description: String,
+    pub rule_name: String,
+    pub rule_type: String,
+    pub maturity: String,
+    pub minimum_window: String,
+    pub rule_severity: String,
+    pub mitre: Vec<String>,
+    pub query_type: String,
+    pub integration: Vec<String>,
+    pub query: Vec<String>,
+    pub references: Vec<String>,
 }
 
-pub fn get_dummy_rules() -> Vec<Rule> {
-    vec![
-        Rule {
-            id: 1,
-            title: "High Number of Failed Logins".to_string(),
-            description: "Triggers when more than 10 failed login attempts are detected from a single IP in 5 minutes.".to_string(),
-            severity: RuleSeverity::High,
-            enabled: true,
-            created_at: "2023-11-15T10:00:00Z".to_string(),
-        },
-        Rule {
-            id: 2,
-            title: "Potential SQL Injection Attempt".to_string(),
-            description: "Detects common SQL injection patterns in request parameters.".to_string(),
-            severity: RuleSeverity::Critical,
-            enabled: true,
-            created_at: "2023-11-14T14:30:00Z".to_string(),
-        },
-        Rule {
-            id: 3,
-            title: "Anomalous Outbound Network Traffic".to_string(),
-            description: "Flags unexpected outbound traffic to known malicious IP addresses.".to_string(),
-            severity: RuleSeverity::Medium,
-            enabled: false,
-            created_at: "2023-11-13T09:00:00Z".to_string(),
-        },
-    ]
+#[derive(Debug, Deserialize, Serialize)]
+pub struct RuleBuilder {
+    rule_description: String,
+    rule_name: String,
+    rule_type: String,
+    maturity: String,
+    minimum_window: String,
+    rule_severity: String,
+    mitre: Vec<String>,
+    query_type: String,
+    integration: Vec<String>,
+    query: Vec<String>,
+    references: Vec<String>,
+}
+
+impl RuleBuilder {
+    pub fn build(self, index: usize) -> Result<Rule, RulesError> {
+        let json_value = serde_json::to_value(&self).unwrap();
+
+        RULE_SCHEMA
+            .validate(&json_value)
+            .map_err(|e| RulesError::RuleValidation { source: Box::new(e.to_owned()), index })?;
+
+        Ok(Rule {
+            rule_description: self.rule_description,
+            rule_name: self.rule_name,
+            rule_type: self.rule_type,
+            maturity: self.maturity,
+            minimum_window: self.minimum_window,
+            rule_severity: self.rule_severity,
+            mitre: self.mitre,
+            query_type: self.query_type,
+            integration: self.integration,
+            query: self.query,
+            references: self.references,
+        })
+    }
+}
+
+pub fn from_yaml(body: &str) -> Result<Vec<Rule>, RulesError> {
+    if body.trim().is_empty() {
+        return Err(RulesError::EmptyYaml);
+    }
+
+    let yaml_doc: serde_yaml::Value = serde_yaml::from_str(body).context(YamlParseSnafu)?;
+
+    let rules_to_validate = if yaml_doc.is_sequence() {
+        yaml_doc.as_sequence().unwrap().clone()
+    } else {
+        vec![yaml_doc]
+    };
+
+    let mut validated_rules = Vec::new();
+
+    for (i, rule_value) in rules_to_validate.iter().enumerate() {
+        let builder: RuleBuilder = serde_yaml::from_value(rule_value.clone())
+            .context(RuleDeserializationSnafu { index: i + 1 })?;
+        validated_rules.push(builder.build(i + 1)?);
+    }
+
+    Ok(validated_rules)
+}
+
+pub fn from_yaml_file(path: impl AsRef<Path>) -> Result<Vec<Rule>, RuleConstructionError> {
+    let mut file = File::open(path.as_ref()).context(FileReadSnafu { path: path.as_ref() })?;
+    let mut contents = String::new();
+    file.read_to_string(&mut contents).context(FileReadSnafu { path: path.as_ref() })?;
+    Ok(from_yaml(&contents)?)
+}
+
+impl Rule {
+    pub async fn check(
+        &self, signoz_client: &crate::signoz::Client,
+    ) -> Result<bool, Box<dyn std::error::Error>> {
+        let end = Utc::now();
+        let start = end - Duration::minutes(5);
+
+        let filter_expression = self.query.join(" AND ");
+
+        let query = Query::builder()
+            .name("A".to_string())
+            .signal("logs".to_string())
+            .filter(Filter { expression: filter_expression })
+            .limit(1)
+            .aggregations(vec![Aggregation::Expression(ExpressionAggregation {
+                expression: "count()".to_string(),
+                alias: None,
+            })])
+            .build();
+
+        let composite_query = CompositeQuery { queries: vec![query] };
+
+        let request = QueryRangeV5Request::new(
+            start.timestamp_nanos_opt().unwrap_or_default(),
+            end.timestamp_nanos_opt().unwrap_or_default(),
+            composite_query,
+        );
+        let response = signoz_client.query_range_v5(&request).await?;
+
+        if let Some(aggregations) = &response.data.results[0].aggregations
+            && !aggregations.is_empty()
+            && !aggregations[0].series.is_empty()
+        {
+            return Ok(aggregations[0].series[0].values[0].value > 0.0);
+        }
+
+        Ok(false)
+    }
 }

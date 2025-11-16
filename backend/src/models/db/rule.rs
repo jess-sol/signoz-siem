@@ -4,7 +4,7 @@ use sqlx::postgres::PgRow;
 use sqlx::{FromRow, Postgres, Row, Transaction};
 use uuid::Uuid;
 
-use crate::rules::Rule as RuleSpec;
+use crate::models::api::rule::Rule as ApiRule;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Rule {
@@ -17,14 +17,14 @@ pub struct Rule {
     pub maturity: Option<String>,
     pub mitre: Option<Vec<String>>,
     pub integration: Option<Vec<String>>,
-    pub rule: RuleSpec,
+    pub rule: ApiRule,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
 }
 
 impl<'r> FromRow<'r, PgRow> for Rule {
     fn from_row(row: &'r PgRow) -> Result<Self, sqlx::Error> {
-        let details: RuleSpec = row.try_get::<sqlx::types::Json<RuleSpec>, _>("rule")?.0;
+        let details: ApiRule = row.try_get::<sqlx::types::Json<ApiRule>, _>("rule")?.0;
         Ok(Rule {
             id: row.try_get("id")?,
             enabled: row.try_get("enabled")?,
@@ -44,7 +44,7 @@ impl<'r> FromRow<'r, PgRow> for Rule {
 
 #[allow(clippy::too_many_arguments)]
 pub async fn create(
-    transaction: &mut Transaction<'_, Postgres>, enabled: bool, rule: RuleSpec,
+    transaction: &mut Transaction<'_, Postgres>, enabled: bool, rule: ApiRule,
 ) -> Result<Rule, sqlx::Error> {
     sqlx::query_as::<_, Rule>(
         r#"

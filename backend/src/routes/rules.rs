@@ -1,4 +1,11 @@
-use crate::{models::db::rule as DbRule, routes::AppState, rules::from_yaml};
+use crate::{
+    models::{
+        api::rule::{Rule as ApiRule, from_yaml},
+        db::rule as DbModelRule,
+    },
+    routes::AppState,
+};
+
 use axum::{
     Json, Router,
     extract::State,
@@ -17,11 +24,14 @@ pub fn create_router() -> Router<AppState> {
     Router::new().route("/rules", get(get_rules)).route("/rules/import", post(import_rules))
 }
 
-async fn get_rules(State(state): State<AppState>) -> Result<Json<Vec<DbRule::Rule>>, StatusCode> {
-    sqlx::query_as::<_, DbRule::Rule>("SELECT * FROM rules")
+async fn get_rules(State(state): State<AppState>) -> Result<Json<Vec<ApiRule>>, StatusCode> {
+    sqlx::query_as::<_, DbModelRule::Rule>("SELECT * FROM rules")
         .fetch_all(&state.db_pool)
         .await
-        .map(|rules| Json(rules))
+        .map(|db_rules| {
+            let rules = db_rules.into_iter().map(|db_rule| db_rule.rule).collect();
+            Json(rules)
+        })
         .map_err(|e| {
             eprintln!("Failed to fetch rules: {}", e);
             StatusCode::INTERNAL_SERVER_ERROR
@@ -56,7 +66,7 @@ async fn import_rules(
     };
 
     for rule in rules {
-        if let Err(e) = DbRule::create(&mut transaction, true, rule).await {
+        if let Err(e) = DbModelRule::create(&mut transaction, true, rule).await {
             tracing::error!("Failed to create rule: {}", e);
             if let Err(rollback_err) = transaction.rollback().await {
                 tracing::error!("Failed to rollback transaction: {}", rollback_err);

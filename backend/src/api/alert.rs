@@ -1,3 +1,4 @@
+use crate::db::alert::Alert as DbAlert;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use uuid::Uuid;
@@ -30,4 +31,18 @@ pub struct Alert {
     pub status: AlertStatus,
     pub source: String,
     pub timestamp: String,
+}
+
+impl From<DbAlert> for Alert {
+    fn from(db_alert: DbAlert) -> Self {
+        Self {
+            uid: db_alert.uid,
+            title: db_alert.title,
+            description: db_alert.description.unwrap_or_default(),
+            severity: db_alert.severity,
+            status: db_alert.status,
+            source: db_alert.source.unwrap_or_default(),
+            timestamp: db_alert.created_at.to_rfc3339(),
+        }
+    }
 }

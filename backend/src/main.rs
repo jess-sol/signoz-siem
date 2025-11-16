@@ -1,14 +1,4 @@
-use backend::{
-    create_app,
-    api::{
-        alert::Alert,
-        case::{Case, TimelineItem},
-        dashboard::{DashboardMetrics, DashboardStats, Stat, TimeSeriesData},
-        rule::Rule,
-    },
-    observability::init_subscriber,
-    run_migrations, signoz,
-};
+use backend::{api, create_app, observability::init_subscriber, run_migrations, signoz};
 use clap::{Parser, Subcommand};
 use dotenvy::dotenv;
 use specta::TypeCollection;
@@ -81,14 +71,14 @@ async fn main() {
             let mut types = TypeCollection::default();
             // You don't need to specify `GenericType` or `MyEnum` because they are referenced by `TypeOne`
             let types = types
-                .register::<Alert>()
-                .register::<Rule>()
-                .register::<TimeSeriesData>()
-                .register::<Stat>()
-                .register::<DashboardMetrics>()
-                .register::<DashboardStats>()
-                .register::<Case>()
-                .register::<TimelineItem>();
+                .register::<api::alert::Alert>()
+                .register::<api::rule::Rule>()
+                .register::<api::dashboard::TimeSeriesData>()
+                .register::<api::dashboard::Stat>()
+                .register::<api::dashboard::DashboardMetrics>()
+                .register::<api::dashboard::DashboardStats>()
+                .register::<api::case::Case>()
+                .register::<api::case::TimelineItem>();
 
             Typescript::default()
                 .bigint(specta_typescript::BigIntExportBehavior::BigInt)

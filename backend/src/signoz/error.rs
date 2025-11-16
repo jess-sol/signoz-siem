@@ -9,6 +9,9 @@ pub enum Error {
     #[snafu(display("Failed to parse response: {}", source))]
     ResponseParsing { source: reqwest::Error },
 
+    #[snafu(display("Failed to parse JSON response: {}", source))]
+    JsonParsing { source: serde_json::Error },
+
     #[snafu(display("Unauthenticated: Please check your API key"))]
     Unauthenticated,
 

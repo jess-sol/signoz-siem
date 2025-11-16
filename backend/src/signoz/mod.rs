@@ -3,10 +3,11 @@ pub mod models;
 
 use self::{
     error::{ApiSnafu, ConfigError, Result, UnauthenticatedSnafu},
-    models::{Alert, AlertsResponse, ApiResponse},
+    models::v5_request::{ApiResponse, QueryRangeV5Request, QueryRangeV5Response},
+    models::{Alert, AlertsResponse},
 };
 use reqwest::{Client as HttpClient, RequestBuilder};
-use serde::de::DeserializeOwned;
+use serde::{Serialize, de::DeserializeOwned};
 use snafu::ResultExt;
 use std::env;
 
@@ -69,15 +70,26 @@ impl Client {
         }
     }
 
-    async fn get<T: DeserializeOwned>(&self, path: &str) -> Result<T> {
-        let url = format!("{}{}", self.base_url, path);
-        let builder = self.client.get(&url);
+    async fn request<TResponse: DeserializeOwned>(
+        &self, builder: RequestBuilder,
+    ) -> Result<TResponse> {
         let response = self.add_auth(builder).send().await.context(error::RequestFailedSnafu)?;
 
-        let parsed: ApiResponse<T> = response.json().await.context(error::ResponseParsingSnafu)?;
+        let response_text = response.text().await.context(error::RequestFailedSnafu)?;
+        tracing::debug!("Signoz API Response: {}", response_text);
+        let parsed: ApiResponse<TResponse> = serde_json::from_str(&response_text)
+            .map_err(|e| {
+                tracing::error!(
+                    "Failed to parse Signoz API response: {}. Response text: {}",
+                    e,
+                    response_text
+                );
+                e
+            })
+            .context(error::JsonParsingSnafu)?;
 
         match parsed {
-            ApiResponse::Success(data) => Ok(data),
+            ApiResponse::Success(response) => Ok(response.data),
             ApiResponse::Error(err) => {
                 if err.error.code == "unauthenticated" {
                     UnauthenticatedSnafu.fail()
@@ -88,13 +100,28 @@ impl Client {
         }
     }
 
-    pub async fn get_alerts(&self) -> Result<Vec<Alert>> {
-        let response: AlertsResponse = self.get("/api/v1/alerts").await?;
-        Ok(response.data)
+    async fn get<T: DeserializeOwned>(&self, path: &str) -> Result<T> {
+        let url = format!("{}{}", self.base_url, path);
+        let builder = self.client.get(&url);
+        self.request(builder).await
     }
 
-    pub async fn get_alerts_raw(&self) -> Result<String> {
+    async fn post<TRequest: Serialize, TResponse: DeserializeOwned>(
+        &self, path: &str, body: &TRequest,
+    ) -> Result<TResponse> {
+        let url = format!("{}{}", self.base_url, path);
+        let builder = self.client.post(&url).json(body);
+        self.request(builder).await
+    }
+
+    pub async fn get_alerts(&self) -> Result<String> {
         let value: serde_json::Value = self.get("/api/v1/alerts").await?;
         Ok(serde_json::to_string(&value).unwrap())
+    }
+
+    pub async fn query_range_v5(
+        &self, request: &QueryRangeV5Request,
+    ) -> Result<QueryRangeV5Response> {
+        self.post("/api/v5/query_range", request).await
     }
 }

@@ -7,7 +7,7 @@ use axum::{
     Json, Router,
     extract::{Path, State},
     http::StatusCode,
-    routing::{get, patch, post},
+    routing::{get, post},
 };
 use serde::Serialize;
 use uuid::Uuid;
@@ -22,7 +22,8 @@ pub fn create_router() -> Router<AppState> {
     Router::new()
         .route("/rules", get(get_rules))
         .route("/rules/import", post(import_rules))
-        .route("/rules/{id}", patch(patch_rule))
+        .route("/rules/{id}/enable", post(enable_rule))
+        .route("/rules/{id}/disable", post(disable_rule))
 }
 
 async fn get_rules(State(state): State<AppState>) -> Result<Json<Vec<ApiRule>>, StatusCode> {
@@ -38,15 +39,29 @@ async fn get_rules(State(state): State<AppState>) -> Result<Json<Vec<ApiRule>>, 
         })
 }
 
-async fn patch_rule(
-    State(state): State<AppState>, Path(id): Path<Uuid>, Json(payload): Json<UpdateRule>,
+async fn enable_rule(
+    State(state): State<AppState>, Path(id): Path<Uuid>,
 ) -> Result<StatusCode, StatusCode> {
+    let payload = UpdateRule { enabled: Some(true), ..Default::default() };
     db_rule::partial_update(&state.db_pool, id, &payload).await.map(|_| StatusCode::OK).map_err(
         |e| {
-            eprintln!("Failed to update rule: {}", e);
+            eprintln!("Failed to enable rule: {}", e);
             StatusCode::INTERNAL_SERVER_ERROR
         },
     )
+}
+
+async fn disable_rule(
+    State(state): State<AppState>, Path(id): Path<Uuid>,
+) -> Result<StatusCode, StatusCode> {
+    let payload = UpdateRule { enabled: Some(false), ..Default::default() };
+    db_rule::partial_update(&state.db_pool, id, &payload).await.map(|_| StatusCode::OK).map_err(
+        |e| {
+            eprintln!("Failed to disable rule: {}", e);
+            StatusCode::INTERNAL_SERVER_ERROR
+        },
+    )
+
 }
 
 async fn import_rules(

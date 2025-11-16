@@ -7,7 +7,7 @@ use tower_http::cors::{Any, CorsLayer};
 use tracing::{info, warn};
 
 pub mod api;
-pub mod models;
+pub mod db;
 pub mod observability;
 pub mod routes;
 pub mod signoz;

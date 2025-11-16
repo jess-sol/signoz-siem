@@ -1,5 +1,5 @@
 use crate::common::TracingTestContext;
-use backend::models::db::rule::create;
+use backend::db::rule::create;
 use backend::rules::from_yaml_file;
 
 #[test_context::test_context(TracingTestContext)]

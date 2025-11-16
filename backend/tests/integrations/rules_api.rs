@@ -209,11 +209,10 @@ references:
 
     let response = server.get("/api/rules").await;
     response.assert_status_ok();
-    let body: Value = response.json();
-    let rules_array = body.as_array().unwrap();
-    assert_eq!(rules_array.len(), 1, "Rules array should contain 1 rule");
+    let body: Vec<ApiRule> = response.json();
+    assert_eq!(body.len(), 1, "Rules array should contain 1 rule");
 
-    let rule_id = rules_array[0]["id"].as_str().unwrap();
+    let rule_id = body[0].uid.to_string();
 
     // Disable the rule
     let response = server.post(&format!("/api/rules/{}/disable", rule_id)).await;

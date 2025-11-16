@@ -11,7 +11,7 @@ pub fn create_route() -> Router<AppState> {
 async fn get_all_alerts() -> impl IntoResponse {
     let dummy_alerts = vec![
         Alert {
-            id: 1,
+            uid: uuid::Uuid::new_v4(),
             title: "Suspicious Login Detected".to_string(),
             description: "A login from an unrecognized device was detected.".to_string(),
             severity: AlertSeverity::High,
@@ -20,7 +20,7 @@ async fn get_all_alerts() -> impl IntoResponse {
             timestamp: "2024-05-22T10:00:00Z".to_string(),
         },
         Alert {
-            id: 2,
+            uid: uuid::Uuid::new_v4(),
             title: "Potential SQL Injection Attack".to_string(),
             description: "A suspicious query was detected on the main database.".to_string(),
             severity: AlertSeverity::Critical,
@@ -29,7 +29,7 @@ async fn get_all_alerts() -> impl IntoResponse {
             timestamp: "2024-05-22T10:05:00Z".to_string(),
         },
         Alert {
-            id: 3,
+            uid: uuid::Uuid::new_v4(),
             title: "Unusual Network Traffic".to_string(),
             description: "An unusual amount of outbound traffic was detected from a web server."
                 .to_string(),
@@ -39,7 +39,7 @@ async fn get_all_alerts() -> impl IntoResponse {
             timestamp: "2024-05-22T10:10:00Z".to_string(),
         },
         Alert {
-            id: 4,
+            uid: uuid::Uuid::new_v4(),
             title: "Malware Detected on Workstation".to_string(),
             description: "Malware was detected and quarantined on a developer's workstation."
                 .to_string(),

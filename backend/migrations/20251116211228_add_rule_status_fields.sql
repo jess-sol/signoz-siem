@@ -1,4 +1,0 @@
-ALTER TABLE rules
-ADD COLUMN last_failure_at TIMESTAMPTZ,
-ADD COLUMN last_checked_at TIMESTAMPTZ,
-ADD COLUMN is_firing BOOLEAN DEFAULT false;

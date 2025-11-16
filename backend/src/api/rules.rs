@@ -8,7 +8,7 @@ use uuid::Uuid;
 #[derive(Debug, Serialize, Deserialize, PartialEq, Clone, Type, Default)]
 pub struct ApiRule {
     #[specta(type = String)]
-    pub id: Uuid,
+    pub uid: Uuid,
     pub spec: RuleSpec,
     pub enabled: bool,
     pub created_at: DateTime<Utc>,
@@ -21,7 +21,7 @@ pub struct ApiRule {
 impl From<DbRule> for ApiRule {
     fn from(db_rule: DbRule) -> Self {
         Self {
-            id: db_rule.id,
+            uid: db_rule.uid,
             spec: db_rule.rule,
             enabled: db_rule.enabled,
             last_failure_at: db_rule.last_failure_at,

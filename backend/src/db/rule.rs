@@ -9,7 +9,8 @@ use specta::Type;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Rule {
-    pub id: Uuid,
+    pub id: i32,
+    pub uid: Uuid,
     pub enabled: bool,
     pub rule_name: String,
     pub rule_description: String,
@@ -31,6 +32,7 @@ impl<'r> FromRow<'r, PgRow> for Rule {
         let details: RuleSpec = row.try_get::<sqlx::types::Json<RuleSpec>, _>("rule")?.0;
         Ok(Rule {
             id: row.try_get("id")?,
+            uid: row.try_get("uid")?,
             enabled: row.try_get("enabled")?,
             rule_name: row.try_get("rule_name")?,
             rule_description: row.try_get("rule_description")?,
@@ -86,11 +88,11 @@ pub async fn get_all(pool: &sqlx::PgPool) -> Result<Vec<Rule>, sqlx::Error> {
 }
 
 pub async fn get(pool: &sqlx::PgPool, id: Uuid) -> Result<Rule, sqlx::Error> {
-    sqlx::query_as::<_, Rule>("SELECT * FROM rules WHERE id = $1").bind(id).fetch_one(pool).await
+    sqlx::query_as::<_, Rule>("SELECT * FROM rules WHERE uid = $1").bind(id).fetch_one(pool).await
 }
 
 pub async fn partial_update(
-    pool: &sqlx::PgPool, id: Uuid, payload: &UpdateRule,
+    pool: &sqlx::PgPool, uid: Uuid, payload: &UpdateRule,
 ) -> Result<Rule, sqlx::Error> {
     let mut builder: sqlx::QueryBuilder<Postgres> =
         sqlx::QueryBuilder::new("UPDATE rules SET updated_at = NOW()");
@@ -105,8 +107,8 @@ pub async fn partial_update(
         builder.push_bind(is_firing);
     }
 
-    builder.push(" WHERE id = ");
-    builder.push_bind(id);
+    builder.push(" WHERE uid = ");
+    builder.push_bind(uid);
     builder.push(" RETURNING *");
 
     builder.build_query_as().fetch_one(pool).await

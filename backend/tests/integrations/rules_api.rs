@@ -125,8 +125,9 @@ minimum_window: "10m"
 query:
   - "process_exec EXISTS"
   - "process_exec.process.binary LIKE '%/bash'"
-mitre_attack_technique_ids:
+mitre:
   - T1059
+integration: []
 references:
   - "https://example.com/rule"
 "#;

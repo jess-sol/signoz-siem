@@ -4,7 +4,6 @@ pub mod models;
 use self::{
     error::{ApiSnafu, ConfigError, Result, UnauthenticatedSnafu},
     models::v5_request::{ApiResponse, QueryRangeV5Request, QueryRangeV5Response},
-    models::{Alert, AlertsResponse},
 };
 use reqwest::{Client as HttpClient, RequestBuilder};
 use serde::{Serialize, de::DeserializeOwned};

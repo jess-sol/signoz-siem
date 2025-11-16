@@ -6,7 +6,8 @@ mod tests {
         Client,
         error::Error,
         models::v5_request::{
-            Aggregation, CompositeQuery, GroupBy, Having, Query, QueryRangeV5Request,
+            Aggregation, CompositeQuery, ExpressionAggregation, Filter, GroupBy, MetricAggregation,
+            Query, QueryRangeV5Request,
         },
     };
     use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -75,14 +76,14 @@ mod tests {
             .name("A")
             .signal("metrics")
             .step_interval(60)
-            .aggregations(vec![Aggregation {
+            .aggregations(vec![Aggregation::Metric(MetricAggregation {
                 metric_name: "system.cpu.time".to_string(),
                 temporality: "Cumulative".to_string(),
                 time_aggregation: "rate".to_string(),
                 space_aggregation: "sum".to_string(),
                 reduce_to: "last".to_string(),
-            }])
-            .filter(Having { expression: r#"service.name = "frontend""#.to_string() })
+            })])
+            .filter(Filter { expression: r#"service.name = "frontend""#.to_string() })
             .group_by(vec![GroupBy {
                 name: "service.name".to_string(),
                 field_data_type: "string".to_string(),
@@ -99,5 +100,100 @@ mod tests {
 
         let result = client.query_range_v5(&request).await;
         assert!(result.is_ok(), "Failed to query range from Signoz. Error: {:?}", result.err());
+    }
+
+    /// Test a successful v5 query range request for logs to the live Signoz API.
+    ///
+    /// This integration test constructs a valid `QueryRangeV5Request` for logs
+    /// and sends it to a live Signoz instance. The test verifies that the query is
+    /// successfully executed and that the client receives an `Ok` result.
+    ///
+    /// This test requires `SIGNOZ_URL` and `SIGNOZ_API_KEY` to be set in a
+    /// `.env` file and is only run when the `integration` feature is enabled.
+    #[test_context(TracingTestContext)]
+    #[tokio::test]
+    async fn test_query_range_v5_logs_success(_ctx: &mut TracingTestContext) {
+        let client = Client::builder().build().expect("Failed to create client from environment");
+
+        let end = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis() as i64;
+        let start = end - Duration::from_secs(60 * 60 * 24).as_millis() as i64; // 24 hours ago
+
+        let query = Query::builder()
+            .name("A")
+            .signal("logs")
+            .step_interval(3600) // 1 hour
+            .aggregations(vec![Aggregation::Expression(ExpressionAggregation {
+                expression: "count()".to_string(),
+                alias: Some("count".to_string()),
+            })])
+            .filter(Filter { expression: r#"severity_text = 'Info'"#.to_string() })
+            .limit(10)
+            .build();
+
+        let request = QueryRangeV5Request::builder()
+            .start(start)
+            .end(end)
+            .composite_query(CompositeQuery { queries: vec![query] })
+            .build();
+
+        let result = client.query_range_v5(&request).await;
+        assert!(result.is_ok(), "Failed to query log range from Signoz. Error: {:?}", result.err());
+
+        let response = result.unwrap();
+        let first_result = &response.data.results[0];
+        let first_aggregation = &first_result.aggregations.as_ref().unwrap()[0];
+        let first_series = &first_aggregation.series[0];
+
+        assert!(
+            !first_series.values.is_empty(),
+            "Expected series to contain values, but it was empty."
+        );
+    }
+
+    /// This integration test constructs an invalid `QueryRangeV5Request` for logs
+    /// and sends it to a live Signoz instance. The test verifies that the query
+    /// fails as expected and that the client correctly parses the error response.
+    ///
+    /// This test requires `SIGNOZ_URL` and `SIGNOZ_API_KEY` to be set in a
+    /// `.env` file and is only run when the `integration` feature is enabled.
+    #[test_context(TracingTestContext)]
+    #[tokio::test]
+    async fn test_query_range_v5_logs_fails_message(_ctx: &mut TracingTestContext) {
+        let client = Client::builder().build().expect("Failed to create client from environment");
+
+        let end = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis() as i64;
+        let start = end - Duration::from_secs(60 * 60 * 24).as_millis() as i64; // 24 hours ago
+
+        let query = Query::builder()
+            .name("A")
+            .signal("logs")
+            .step_interval(3600) // 1 hour
+            .aggregations(vec![Aggregation::Expression(ExpressionAggregation {
+                expression: "count()".to_string(),
+                alias: Some("count".to_string()),
+            })])
+            // Use an invalid field name to trigger the error
+            .filter(Filter { expression: r#"log_level = 'error'"#.to_string() })
+            .limit(10)
+            .build();
+
+        let request = QueryRangeV5Request::builder()
+            .start(start)
+            .end(end)
+            .composite_query(CompositeQuery { queries: vec![query] })
+            .build();
+
+        let result = client.query_range_v5(&request).await;
+        assert!(result.is_err(), "Query was expected to fail, but it succeeded.");
+
+        let err = result.unwrap_err();
+        match err {
+            Error::ApiError { code, message } => {
+                assert_eq!(code, "invalid_input");
+                assert!(message.contains("Found 1 errors while parsing the search expression."));
+                assert!(message.contains("key `log_level` not found"));
+            }
+            _ => panic!("Expected Api error, but got a different error variant: {:?}", err),
+        }
     }
 }

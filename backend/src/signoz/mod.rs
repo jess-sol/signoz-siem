@@ -94,7 +94,19 @@ impl Client {
                 if err.error.code == "unauthenticated" {
                     UnauthenticatedSnafu.fail()
                 } else {
-                    ApiSnafu { code: err.error.code, message: err.error.message }.fail()
+                    let mut message = err.error.message;
+                    if !err.error.errors.is_empty() {
+                        message.push(' ');
+                        message.push_str(
+                            &err.error
+                                .errors
+                                .iter()
+                                .map(|e| e.message.as_str())
+                                .collect::<Vec<&str>>()
+                                .join(", "),
+                        );
+                    }
+                    ApiSnafu { code: err.error.code, message }.fail()
                 }
             }
         }

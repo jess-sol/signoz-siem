@@ -115,11 +115,11 @@ pub enum Query {
         #[serde(skip_serializing_if = "Option::is_none")]
         step_interval: Option<u64>,
         aggregations: Vec<Aggregation>,
-        filter: Having,
+        filter: Filter,
         #[serde(skip_serializing_if = "Option::is_none")]
         group_by: Option<Vec<GroupBy>>,
         #[serde(skip_serializing_if = "Option::is_none")]
-        having: Option<Having>,
+        having: Option<Filter>,
         #[serde(skip_serializing_if = "Option::is_none")]
         order: Option<Vec<Order>>,
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -146,7 +146,7 @@ impl Default for Query {
             signal: "metrics".to_string(),
             step_interval: None,
             aggregations: vec![],
-            filter: Having::default(),
+            filter: Filter::default(),
             group_by: None,
             having: None,
             order: None,
@@ -173,9 +173,9 @@ pub struct BuilderQueryBuilder {
     signal: String,
     step_interval: Option<u64>,
     aggregations: Vec<Aggregation>,
-    filter: Having,
+    filter: Filter,
     group_by: Option<Vec<GroupBy>>,
-    having: Option<Having>,
+    having: Option<Filter>,
     order: Option<Vec<Order>>,
     limit: Option<u64>,
     offset: Option<u64>,
@@ -196,7 +196,7 @@ impl BuilderQueryBuilder {
         self.signal = signal.into();
         self
     }
-    
+
     pub fn step_interval(mut self, step_interval: u64) -> Self {
         self.step_interval = Some(step_interval);
         self
@@ -207,7 +207,7 @@ impl BuilderQueryBuilder {
         self
     }
 
-    pub fn filter(mut self, filter: Having) -> Self {
+    pub fn filter(mut self, filter: Filter) -> Self {
         self.filter = filter;
         self
     }
@@ -243,9 +243,16 @@ impl BuilderQueryBuilder {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Clone, PartialEq)]
+#[serde(untagged)]
+pub enum Aggregation {
+    Metric(MetricAggregation),
+    Expression(ExpressionAggregation),
+}
+
+#[derive(Debug, Serialize, Clone, PartialEq)]
 #[serde(rename_all = "camelCase")]
-pub struct Aggregation {
+pub struct MetricAggregation {
     pub metric_name: String,
     pub temporality: String,
     pub time_aggregation: String,
@@ -253,13 +260,21 @@ pub struct Aggregation {
     pub reduce_to: String,
 }
 
+#[derive(Debug, Serialize, Clone, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ExpressionAggregation {
+    pub expression: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub alias: Option<String>,
+}
+
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Having {
+pub struct Filter {
     pub expression: String,
 }
 
-impl Default for Having {
+impl Default for Filter {
     fn default() -> Self {
         Self { expression: "".to_string() }
     }
@@ -346,11 +361,13 @@ pub struct AggregationResult {
 
 #[derive(Debug, Deserialize)]
 pub struct AggregationMeta {
-    pub unit: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unit: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct Series {
+    #[serde(default)]
     pub labels: Vec<Label>,
     pub values: Vec<Point>,
 }
@@ -419,7 +436,17 @@ pub(crate) struct ErrorResponse {
 pub(crate) struct ErrorDetails {
     pub(crate) code: String,
     pub(crate) message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) url: Option<String>,
+    #[serde(default)]
+    pub(crate) errors: Vec<ErrorItem>,
 }
+
+#[derive(Debug, Deserialize)]
+pub(crate) struct ErrorItem {
+    pub(crate) message: String,
+}
+
 
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]

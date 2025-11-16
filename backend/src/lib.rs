@@ -12,8 +12,8 @@ pub mod routes;
 pub mod rules;
 pub mod signoz;
 
-pub fn create_app(signoz_client: SignozClient) -> Router {
-    let app_state = AppState { signoz_client };
+pub fn create_app(signoz_client: SignozClient, db_pool: sqlx::PgPool) -> Router {
+    let app_state = AppState { signoz_client, db_pool };
 
     let app_router = Router::new()
         .merge(routes::cases::create_router())

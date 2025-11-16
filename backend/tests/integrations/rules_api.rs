@@ -22,10 +22,44 @@ async fn test_get_rules(ctx: &mut TracingTestContext) {
 
     let body: Value = response.json();
     assert!(body.is_array(), "Response body should be a JSON array");
+    assert!(body.as_array().unwrap().is_empty(), "Rules array should be empty");
 
-    // Optional: Check if the array is not empty if dummy data is expected
+    // This YAML should match the structure in schemas/alert_rule.schema.json
+    let valid_rule_yaml = r#"
+rule_name: "valid_rule_for_testing"
+rule_description: "A valid rule for testing purposes."
+rule_type: "detection"
+rule_severity: "medium"
+maturity: "stable"
+query_type: "signoz_v5"
+minimum_window: "10m"
+query:
+  - "process_exec EXISTS"
+  - "process_exec.process.binary LIKE '%/bash'"
+mitre:
+  - T1059
+integration: []
+references:
+  - "https://example.com/rule"
+"#;
+
+    let response = server.post("/api/rules/import").text(valid_rule_yaml).await;
+
+    response.assert_status_ok();
+    let body: Value = response.json();
+    assert_eq!(body["success"], true);
+    assert_eq!(body["message"], "ok");
+
+    let response = server.get("/api/rules").await;
+
+    response.assert_status_ok();
+    response.assert_header("content-type", "application/json");
+
+    let body: Value = response.json();
+    assert!(body.is_array(), "Response body should be a JSON array");
+
     if let Some(rules_array) = body.as_array() {
-        assert!(!rules_array.is_empty(), "Rules array should not be empty");
+        assert_eq!(rules_array.len(), 1, "Rules array should contain 1 rule");
     }
 }
 
@@ -137,5 +171,5 @@ references:
     response.assert_status_ok();
     let body: Value = response.json();
     assert_eq!(body["success"], true);
-    assert_eq!(body["message"], "Successfully validated and imported 1 rules");
+    assert_eq!(body["message"], "ok");
 }

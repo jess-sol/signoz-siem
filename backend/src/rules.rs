@@ -128,10 +128,10 @@ pub fn from_yaml(body: &str) -> Result<Vec<Rule>, RulesError> {
     Ok(validated_rules)
 }
 
-pub fn from_yaml_file(path: &Path) -> Result<Vec<Rule>, RuleConstructionError> {
-    let mut file = File::open(path).context(FileReadSnafu { path })?;
+pub fn from_yaml_file(path: impl AsRef<Path>) -> Result<Vec<Rule>, RuleConstructionError> {
+    let mut file = File::open(path.as_ref()).context(FileReadSnafu { path: path.as_ref() })?;
     let mut contents = String::new();
-    file.read_to_string(&mut contents).context(FileReadSnafu { path })?;
+    file.read_to_string(&mut contents).context(FileReadSnafu { path: path.as_ref() })?;
     Ok(from_yaml(&contents)?)
 }
 

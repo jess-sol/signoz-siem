@@ -1,7 +1,4 @@
-use crate::{
-    models::api::rule::{Rule as ApiRule, get_dummy_rules},
-    routes::AppState,
-};
+use crate::{models::db::rule as DbRule, routes::AppState, rules::from_yaml};
 use axum::{
     Json, Router,
     extract::State,
@@ -20,24 +17,70 @@ pub fn create_router() -> Router<AppState> {
     Router::new().route("/rules", get(get_rules)).route("/rules/import", post(import_rules))
 }
 
-async fn get_rules(State(_state): State<AppState>) -> Json<Vec<ApiRule>> {
-    Json(get_dummy_rules())
+async fn get_rules(State(state): State<AppState>) -> Result<Json<Vec<DbRule::Rule>>, StatusCode> {
+    sqlx::query_as::<_, DbRule::Rule>("SELECT * FROM rules")
+        .fetch_all(&state.db_pool)
+        .await
+        .map(|rules| Json(rules))
+        .map_err(|e| {
+            eprintln!("Failed to fetch rules: {}", e);
+            StatusCode::INTERNAL_SERVER_ERROR
+        })
 }
 
 async fn import_rules(
-    State(_state): State<AppState>, body: String,
+    State(state): State<AppState>, body: String,
 ) -> (StatusCode, Json<ImportResponse>) {
-    match crate::rules::from_yaml(&body) {
-        Ok(rules) => (
-            StatusCode::OK,
-            Json(ImportResponse {
-                message: format!("Successfully validated and imported {} rules", rules.len()),
-                success: true,
-            }),
-        ),
-        Err(e) => (
-            StatusCode::BAD_REQUEST,
-            Json(ImportResponse { message: e.to_string(), success: false }),
-        ),
+    let rules = match from_yaml(&body) {
+        Ok(rules) => rules,
+        Err(e) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(ImportResponse { message: e.to_string(), success: false }),
+            );
+        }
+    };
+
+    let mut transaction = match state.db_pool.begin().await {
+        Ok(transaction) => transaction,
+        Err(e) => {
+            tracing::error!("Failed to start transaction: {}", e);
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ImportResponse {
+                    message: "Failed to start database transaction".to_string(),
+                    success: false,
+                }),
+            );
+        }
+    };
+
+    for rule in rules {
+        if let Err(e) = DbRule::create(&mut transaction, true, rule).await {
+            tracing::error!("Failed to create rule: {}", e);
+            if let Err(rollback_err) = transaction.rollback().await {
+                tracing::error!("Failed to rollback transaction: {}", rollback_err);
+            }
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ImportResponse {
+                    message: format!("Failed to create rule: {}", e),
+                    success: false,
+                }),
+            );
+        }
     }
+
+    if let Err(e) = transaction.commit().await {
+        tracing::error!("Failed to commit transaction: {}", e);
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ImportResponse {
+                message: "Failed to commit transaction".to_string(),
+                success: false,
+            }),
+        );
+    }
+
+    (StatusCode::OK, Json(ImportResponse { message: "ok".to_string(), success: true }))
 }

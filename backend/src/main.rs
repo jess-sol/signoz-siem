@@ -13,6 +13,7 @@ use clap::{Parser, Subcommand};
 use dotenvy::dotenv;
 use specta::TypeCollection;
 use specta_typescript::Typescript;
+use std::env;
 use tracing::info;
 
 #[derive(Parser)]
@@ -53,10 +54,19 @@ async fn main() {
     let log_style = cli.log_style.unwrap_or_default();
     let guard = init_subscriber(verbosity, log_style);
 
+    use sqlx::postgres::PgPoolOptions;
+    use std::env;
+
     match &cli.command {
         Commands::Serve => {
+            let database_url = env::var("DATABASE_URL").expect("DATABASE_URL must be set");
+            let pool = PgPoolOptions::new()
+                .max_connections(5)
+                .connect(&database_url)
+                .await
+                .expect("Failed to create pool.");
             let signoz_client = signoz::Client::builder().build().unwrap();
-            let app = create_app(signoz_client);
+            let app = create_app(signoz_client, pool);
             let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
             info!("Listening on {}", listener.local_addr().unwrap());
             axum::serve(listener, app).with_graceful_shutdown(shutdown_signal()).await.unwrap();

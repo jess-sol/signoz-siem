@@ -1,15 +1,6 @@
 import { defineStore } from 'pinia'
 import apiClient from '@/api/client'
-import type { AlertSeverity } from './alerts' // Reusing severity from alerts
-
-export interface Rule {
-  id: number
-  title: string
-  description: string
-  severity: AlertSeverity
-  enabled: boolean
-  created_at: string
-}
+import type { Rule } from '@/types/generated'
 
 export const useRuleStore = defineStore('rules', {
   state: () => ({

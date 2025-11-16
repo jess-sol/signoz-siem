@@ -53,6 +53,7 @@ lazy_static! {
 
 #[derive(Debug, Serialize, Deserialize, PartialEq, Clone, Type)]
 pub struct Rule {
+    pub enabled: bool,
     pub rule_description: String,
     pub rule_name: String,
     pub rule_type: String,
@@ -68,6 +69,7 @@ pub struct Rule {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct RuleBuilder {
+    enabled: Option<bool>,
     rule_description: String,
     rule_name: String,
     rule_type: String,
@@ -90,6 +92,7 @@ impl RuleBuilder {
             .map_err(|e| RulesError::RuleValidation { source: Box::new(e.to_owned()), index })?;
 
         Ok(Rule {
+            enabled: self.enabled.unwrap_or(true),
             rule_description: self.rule_description,
             rule_name: self.rule_name,
             rule_type: self.rule_type,

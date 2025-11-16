@@ -12,7 +12,7 @@ defineProps<{
 
 const y = (d: TimeSeriesData) => Number(d.value)
 const x = (d: TimeSeriesData) => new Date(d.timestamp)
-const color = (d: TimeSeriesData) => 'var(--color-primary)'
+const color = () => 'var(--color-primary)'
 
 const tickValues = computed(() => {
   const now = new Date()

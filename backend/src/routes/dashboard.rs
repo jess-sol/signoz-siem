@@ -1,7 +1,7 @@
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::{
-    models::api::dashboard::{DashboardMetrics, DashboardStats, Stat, TimeSeriesData},
+    api::dashboard::{DashboardMetrics, DashboardStats, Stat, TimeSeriesData},
     routes::AppState,
     signoz::models::v5_request::{
         Aggregation, CompositeQuery, ExpressionAggregation, Filter, Query, QueryRangeV5Request,

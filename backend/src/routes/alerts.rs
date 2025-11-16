@@ -1,5 +1,5 @@
 use crate::{
-    models::api::alert::{Alert, AlertSeverity, AlertStatus},
+    api::alert::{Alert, AlertSeverity, AlertStatus},
     routes::AppState,
 };
 use axum::{Json, Router, response::IntoResponse, routing::get};

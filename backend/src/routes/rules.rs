@@ -1,8 +1,6 @@
 use crate::{
-    models::{
-        api::rule::{Rule as ApiRule, from_yaml},
-        db::rule as DbModelRule,
-    },
+    api::rule::{from_yaml, Rule as ApiRule},
+    models::db::rule as DbModelRule,
     routes::AppState,
 };
 

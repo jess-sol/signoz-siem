@@ -44,7 +44,7 @@ pub enum RulesError {
 
 lazy_static! {
     static ref RULE_SCHEMA: Validator = {
-        let schema_str = include_str!("../../../../schemas/alert_rule.schema.json");
+        let schema_str = include_str!("../../../schemas/alert_rule.schema.json");
         let schema_json: Value =
             serde_json::from_str(schema_str).expect("Failed to parse schema JSON");
         draft202012::options().build(&schema_json).expect("Failed to compile schema")

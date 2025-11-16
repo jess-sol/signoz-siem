@@ -9,7 +9,7 @@ use axum::{
 use chrono::{Duration, Utc};
 use serde::Deserialize;
 
-use crate::models::api::case::{
+use crate::api::case::{
     AlertTag, Case, CasePriority, CaseStatus, TimelineItem, TimelineItemType,
 };
 

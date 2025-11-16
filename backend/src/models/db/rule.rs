@@ -4,7 +4,7 @@ use sqlx::postgres::PgRow;
 use sqlx::{FromRow, Postgres, Row, Transaction};
 use uuid::Uuid;
 
-use crate::models::api::rule::Rule as ApiRule;
+use crate::api::rule::Rule as ApiRule;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Rule {

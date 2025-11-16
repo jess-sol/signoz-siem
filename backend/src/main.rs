@@ -1,6 +1,6 @@
 use backend::{
     create_app,
-    models::api::{
+    api::{
         alert::Alert,
         case::{Case, TimelineItem},
         dashboard::{DashboardMetrics, DashboardStats, Stat, TimeSeriesData},

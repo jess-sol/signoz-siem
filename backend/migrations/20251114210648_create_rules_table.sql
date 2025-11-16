@@ -5,9 +5,11 @@ CREATE TABLE rules (
     rule_description TEXT,
     rule_type VARCHAR(50),
     rule_severity VARCHAR(50),
-    maturity VARCHAR(50),
     enabled BOOLEAN DEFAULT true,
-    query JSONB NOT NULL,
+    maturity VARCHAR(50),
+    mitre TEXT[],
+    integration TEXT[],
+    query TEXT[] NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

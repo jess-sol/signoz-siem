@@ -290,8 +290,14 @@ pub struct GroupBy {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct OrderKey {
+    pub name: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Order {
-    pub key: SelectField,
+    pub key: OrderKey,
     pub direction: String,
 }
 
@@ -339,7 +345,19 @@ pub struct TimeSeriesData {
 #[serde(rename_all = "camelCase")]
 pub struct QueryResult {
     pub query_name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub next_cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub aggregations: Option<Vec<AggregationResult>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rows: Option<Vec<Row>>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Row {
+    pub data: serde_json::Value,
+    pub timestamp: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -446,7 +464,6 @@ pub(crate) struct ErrorDetails {
 pub(crate) struct ErrorItem {
     pub(crate) message: String,
 }
-
 
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]

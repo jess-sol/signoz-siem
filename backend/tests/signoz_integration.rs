@@ -121,11 +121,6 @@ mod tests {
         let query = Query::builder()
             .name("A")
             .signal("logs")
-            .step_interval(3600) // 1 hour
-            .aggregations(vec![Aggregation::Expression(ExpressionAggregation {
-                expression: "count()".to_string(),
-                alias: Some("count".to_string()),
-            })])
             .filter(Filter { expression: r#"severity_text = 'Info'"#.to_string() })
             .limit(10)
             .build();
@@ -133,6 +128,7 @@ mod tests {
         let request = QueryRangeV5Request::builder()
             .start(start)
             .end(end)
+            .request_type(backend::signoz::models::RequestType::Raw)
             .composite_query(CompositeQuery { queries: vec![query] })
             .build();
 
@@ -141,13 +137,8 @@ mod tests {
 
         let response = result.unwrap();
         let first_result = &response.data.results[0];
-        let first_aggregation = &first_result.aggregations.as_ref().unwrap()[0];
-        let first_series = &first_aggregation.series[0];
-
-        assert!(
-            !first_series.values.is_empty(),
-            "Expected series to contain values, but it was empty."
-        );
+        let rows = first_result.rows.as_ref().unwrap();
+        assert!(!rows.is_empty(), "Expected to find rows, but none were returned.");
     }
 
     /// This integration test constructs an invalid `QueryRangeV5Request` for logs

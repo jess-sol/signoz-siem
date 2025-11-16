@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRuleStore } from '@/stores/rules'
 import type { RuleSpec } from '@/types/generated'
-import { Upload, ShieldCheck, ShieldOff } from 'lucide-vue-next'
+import { Upload, ShieldCheck, ShieldOff, Flame, Loader2 } from 'lucide-vue-next'
 import Button from '@/components/ui/Button.vue'
 import Slideover from '@/components/ui/Slideover.vue'
 import Alert from '@/components/ui/Alert.vue'
@@ -12,9 +12,19 @@ const isImportOpen = ref(false)
 const yamlContent = ref('')
 const importStatus = ref<{ message: string; success: boolean } | null>(null)
 const isImporting = ref(false)
+let pollingInterval: ReturnType<typeof setInterval> | undefined
 
 onMounted(() => {
   ruleStore.fetchRules()
+  pollingInterval = setInterval(() => {
+    ruleStore.fetchRules()
+  }, 10000)
+})
+
+onUnmounted(() => {
+  if (pollingInterval) {
+    clearInterval(pollingInterval)
+  }
 })
 
 const handleImportClick = () => {
@@ -71,7 +81,8 @@ const maturityColor = computed(() => (maturity: RuleSpec['maturity']) => {
 
 <template>
   <div>
-    <div class="flex justify-end">
+    <div class="flex justify-end items-center gap-x-4">
+      <Loader2 v-if="ruleStore.loading" class="h-5 w-5 animate-spin text-muted-foreground" />
       <Button @click="handleImportClick">
         <Upload class="h-4 w-4 mr-2" />
         Import Rules
@@ -82,30 +93,29 @@ const maturityColor = computed(() => (maturity: RuleSpec['maturity']) => {
     <div v-else-if="ruleStore.error" class="mt-4 text-destructive">{{ ruleStore.error }}</div>
     <ul v-else class="mt-4 space-y-4">
       <li v-for="rule in ruleStore.rules" :key="rule.id" class="p-4 border rounded-lg card transition-colors duration-200">
-        <div class="flex justify-between items-start">
-          <div>
-            <div class="flex items-center gap-x-4 mb-2">
-              <h2 class="font-semibold text-lg">{{ rule.spec.rule_name }}</h2>
-              <span
-                class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full"
-                :class="severityColor(rule.spec.rule_severity)"
-              >
-                {{ rule.spec.rule_severity }}
-              </span>
-              <span class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full" :class="maturityColor(rule.spec.maturity)">
-                {{ rule.spec.maturity }}
-              </span>
-              <span v-for="integ in rule.spec.integration" :key="integ" class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full bg-secondary text-secondary-foreground">
-                {{ integ }}
-              </span>
-            </div>
-            <p class="text-sm text-muted-foreground mt-1">{{ rule.spec.rule_description }}</p>
+        <div class="flex justify-between items-center mb-2">
+          <div class="flex items-center gap-x-4">
+            <h2 class="font-semibold text-lg">{{ rule.spec.rule_name }}</h2>
+            <span
+              class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full"
+              :class="severityColor(rule.spec.rule_severity)"
+            >
+              {{ rule.spec.rule_severity }}
+            </span>
+            <span class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full" :class="maturityColor(rule.spec.maturity)">
+              {{ rule.spec.maturity }}
+            </span>
+            <span v-for="integ in rule.spec.integration" :key="integ" class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full bg-secondary text-secondary-foreground">
+              {{ integ }}
+            </span>
           </div>
-          <div>
+          <div class="flex items-center gap-x-2">
+            <Flame v-if="rule.is_firing" class="h-5 w-5 text-destructive" />
             <ShieldCheck v-if="rule.spec.enabled" class="h-5 w-5 text-success" />
             <ShieldOff v-else class="h-5 w-5 text-muted-foreground" />
           </div>
         </div>
+        <p class="text-sm text-muted-foreground">{{ rule.spec.rule_description }}</p>
       </li>
     </ul>
 

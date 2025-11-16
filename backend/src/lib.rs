@@ -10,7 +10,7 @@ pub mod api;
 pub mod db;
 pub mod observability;
 pub mod routes;
-pub mod rules;
+pub mod rule_engine;
 pub mod signoz;
 
 pub fn create_app(signoz_client: SignozClient, db_pool: sqlx::PgPool) -> Router {

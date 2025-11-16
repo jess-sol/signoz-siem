@@ -10,6 +10,7 @@ use axum::{
     routing::{get, post},
 };
 use serde::Serialize;
+use tracing::error;
 use uuid::Uuid;
 
 #[derive(Serialize)]
@@ -34,34 +35,37 @@ async fn get_rules(State(state): State<AppState>) -> Result<Json<Vec<ApiRule>>, 
             Json(rules)
         })
         .map_err(|e| {
-            eprintln!("Failed to fetch rules: {}", e);
+            error!("Failed to fetch rules: {}", e);
             StatusCode::INTERNAL_SERVER_ERROR
         })
 }
 
 async fn enable_rule(
     State(state): State<AppState>, Path(id): Path<Uuid>,
-) -> Result<StatusCode, StatusCode> {
+) -> Result<Json<ApiRule>, StatusCode> {
     let payload = UpdateRule { enabled: Some(true), ..Default::default() };
-    db_rule::partial_update(&state.db_pool, id, &payload).await.map(|_| StatusCode::OK).map_err(
-        |e| {
-            eprintln!("Failed to enable rule: {}", e);
+    db_rule::partial_update(&state.db_pool, id, &payload)
+        .await
+        .map(ApiRule::from)
+        .map(Json)
+        .map_err(|e| {
+            error!("Failed to enable rule: {}", e);
             StatusCode::INTERNAL_SERVER_ERROR
-        },
-    )
+        })
 }
 
 async fn disable_rule(
     State(state): State<AppState>, Path(id): Path<Uuid>,
-) -> Result<StatusCode, StatusCode> {
+) -> Result<Json<ApiRule>, StatusCode> {
     let payload = UpdateRule { enabled: Some(false), ..Default::default() };
-    db_rule::partial_update(&state.db_pool, id, &payload).await.map(|_| StatusCode::OK).map_err(
-        |e| {
-            eprintln!("Failed to disable rule: {}", e);
+    db_rule::partial_update(&state.db_pool, id, &payload)
+        .await
+        .map(ApiRule::from)
+        .map(Json)
+        .map_err(|e| {
+            error!("Failed to disable rule: {}", e);
             StatusCode::INTERNAL_SERVER_ERROR
-        },
-    )
-
+        })
 }
 
 async fn import_rules(

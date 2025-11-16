@@ -12,7 +12,6 @@ use specta::Type;
 use std::fs::File;
 use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::time::Duration;
 
 #[derive(Debug, Snafu)]
 pub enum RuleConstructionError {
@@ -46,7 +45,7 @@ pub enum RulesError {
 
 lazy_static! {
     static ref RULE_SCHEMA: Validator = {
-        let schema_str = include_str!("../../schemas/alert_rule.schema.json");
+        let schema_str = include_str!("../../../schemas/alert_rule.schema.json");
         let schema_json: Value =
             serde_json::from_str(schema_str).expect("Failed to parse schema JSON");
         draft202012::options().build(&schema_json).expect("Failed to compile schema")
@@ -55,6 +54,7 @@ lazy_static! {
 
 #[derive(Debug, Serialize, Deserialize, PartialEq, Clone, Type, Default)]
 pub struct RuleSpec {
+    pub enabled: bool,
     pub rule_description: String,
     pub rule_name: String,
     pub rule_type: String,
@@ -92,6 +92,7 @@ impl RuleBuilder {
             .map_err(|e| RulesError::RuleValidation { source: Box::new(e.to_owned()), index })?;
 
         Ok(RuleSpec {
+            enabled: true,
             rule_description: self.rule_description,
             rule_name: self.rule_name,
             rule_type: self.rule_type,
@@ -142,64 +143,6 @@ pub fn from_yaml_file(path: impl AsRef<Path>) -> Result<Vec<RuleSpec>, RuleConst
 pub enum RuleCheckError {
     #[snafu(display("Failed to query signoz: {source}"))]
     SignozQuery { source: ClientError },
-}
-
-use crate::db::rule::{self as db_rule, UpdateRule};
-use crate::signoz::Client as SignozClient;
-use sqlx::PgPool;
-use tokio::time;
-use tracing::{error, info, info_span, instrument, Instrument};
-
-pub async fn start_polling(db_pool: PgPool, signoz_client: SignozClient) {
-    let mut interval = time::interval(Duration::from_secs(10));
-
-    loop {
-        interval.tick().await;
-        check_rules(db_pool.clone(), signoz_client.clone()).await;
-    }
-}
-
-#[instrument(skip_all)]
-async fn check_rules(db_pool: PgPool, signoz_client: SignozClient) {
-    match db_rule::get_all(&db_pool).await {
-        Ok(rules) => {
-            for db_rule in rules {
-                if !db_rule.enabled {
-                    continue;
-                }
-
-                let rule = db_rule.rule.clone();
-                let span = info_span!("check_rule", rule = %rule.rule_name);
-                let db_pool_clone = db_pool.clone();
-                let signoz_client_clone = signoz_client.clone();
-
-                tokio::spawn(
-                    async move {
-                        let result = rule.check(&signoz_client_clone).await;
-                        info!("Check result: {:?}", result);
-                        let is_firing = result.unwrap_or(false);
-
-                        if db_rule.is_firing != is_firing {
-                            let payload = UpdateRule {
-                                is_firing: Some(is_firing),
-                                ..Default::default()
-                            };
-                            if let Err(e) =
-                                crate::db::rule::partial_update(&db_pool_clone, db_rule.id, &payload)
-                                    .await
-                            {
-                                error!("Failed to update rule: {}", e);
-                            }
-                        }
-                    }
-                    .instrument(span),
-                );
-            }
-        }
-        Err(e) => {
-            error!("Failed to fetch rules: {}", e);
-        }
-    }
 }
 
 impl RuleSpec {

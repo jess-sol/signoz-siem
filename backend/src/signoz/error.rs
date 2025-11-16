@@ -27,4 +27,3 @@ pub enum ConfigError {
     #[snafu(display("Missing environment variable: {}", name))]
     MissingVariable { name: String },
 }
-

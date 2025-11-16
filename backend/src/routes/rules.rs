@@ -1,5 +1,5 @@
 use crate::{
-    models::api::rule::{get_dummy_rules, Rule as ApiRule},
+    models::api::rule::{Rule as ApiRule, get_dummy_rules},
     routes::AppState,
 };
 use axum::{
@@ -37,10 +37,7 @@ async fn import_rules(
         ),
         Err(e) => (
             StatusCode::BAD_REQUEST,
-            Json(ImportResponse {
-                message: e.to_string(),
-                success: false,
-            }),
+            Json(ImportResponse { message: e.to_string(), success: false }),
         ),
     }
 }

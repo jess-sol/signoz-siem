@@ -446,7 +446,6 @@ pub struct WarningInfo {
 
 #[derive(Debug, Deserialize)]
 pub(crate) struct ErrorResponse {
-    pub(crate) status: String,
     pub(crate) error: ErrorDetails,
 }
 
@@ -454,8 +453,6 @@ pub(crate) struct ErrorResponse {
 pub(crate) struct ErrorDetails {
     pub(crate) code: String,
     pub(crate) message: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub(crate) url: Option<String>,
     #[serde(default)]
     pub(crate) errors: Vec<ErrorItem>,
 }
@@ -474,6 +471,5 @@ pub(crate) enum ApiResponse<T> {
 
 #[derive(Debug, Deserialize)]
 pub(crate) struct SuccessResponse<T> {
-    pub(crate) status: String,
     pub(crate) data: T,
 }

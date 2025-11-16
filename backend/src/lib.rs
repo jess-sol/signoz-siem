@@ -1,10 +1,10 @@
-use axum::Router;
-use axum_tracing_opentelemetry::middleware::{OtelAxumLayer, OtelInResponseLayer};
-use tower_http::cors::{Any, CorsLayer};
-use tracing::{info, warn};
 use crate::routes::AppState;
 use crate::signoz::Client as SignozClient;
+use axum::Router;
+use axum_tracing_opentelemetry::middleware::{OtelAxumLayer, OtelInResponseLayer};
 use std::env;
+use tower_http::cors::{Any, CorsLayer};
+use tracing::{info, warn};
 
 pub mod models;
 pub mod observability;

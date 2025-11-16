@@ -1,4 +1,7 @@
-use crate::{models::api::alert::{Alert, AlertSeverity, AlertStatus}, routes::AppState};
+use crate::{
+    models::api::alert::{Alert, AlertSeverity, AlertStatus},
+    routes::AppState,
+};
 use axum::{Json, Router, response::IntoResponse, routing::get};
 
 pub fn create_route() -> Router<AppState> {

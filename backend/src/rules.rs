@@ -20,26 +20,16 @@ pub enum RulesError {
     EmptyYaml,
 
     #[snafu(display("Import failed: Invalid YAML format."))]
-    YamlParse {
-        source: serde_yaml::Error,
-    },
+    YamlParse { source: serde_yaml::Error },
 
     #[snafu(display("Validation failed for rule #{index}: {source}"))]
-    RuleDeserialization {
-        source: serde_yaml::Error,
-        index: usize,
-    },
+    RuleDeserialization { source: serde_yaml::Error, index: usize },
 
     #[snafu(display("Failed to convert rule to JSON: {source}"))]
-    JsonConversion {
-        source: serde_json::Error,
-    },
+    JsonConversion { source: serde_json::Error },
 
     #[snafu(display("Validation failed for rule #{index}: {source}"))]
-    RuleValidation {
-        source: jsonschema::ValidationError<'static>,
-        index: usize,
-    },
+    RuleValidation { source: jsonschema::ValidationError<'static>, index: usize },
 }
 
 lazy_static! {
@@ -85,12 +75,9 @@ impl RuleBuilder {
     pub fn build(self, index: usize) -> Result<Rule, RulesError> {
         let json_value = serde_json::to_value(&self).context(JsonConversionSnafu)?;
 
-        RULE_SCHEMA.validate(&json_value).map_err(|e| {
-            RulesError::RuleValidation {
-                source: e.to_owned(),
-                index,
-            }
-        })?;
+        RULE_SCHEMA
+            .validate(&json_value)
+            .map_err(|e| RulesError::RuleValidation { source: e.to_owned(), index })?;
 
         Ok(Rule {
             rule_description: self.rule_description,
@@ -135,8 +122,7 @@ pub fn from_yaml(body: &str) -> Result<Vec<Rule>, RulesError> {
 pub fn from_yaml_file(path: &Path) -> Result<Vec<Rule>, RulesError> {
     let mut file = File::open(path).context(FileReadSnafu { path })?;
     let mut contents = String::new();
-    file.read_to_string(&mut contents)
-        .context(FileReadSnafu { path })?;
+    file.read_to_string(&mut contents).context(FileReadSnafu { path })?;
     from_yaml(&contents)
 }
 

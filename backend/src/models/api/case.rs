@@ -1,6 +1,6 @@
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use chrono::{DateTime, Utc};
 
 #[derive(Serialize, Deserialize, Clone, Type)]
 pub enum CaseStatus {

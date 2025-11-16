@@ -4,7 +4,7 @@ import { Axis } from '@unovis/ts'
 import { timeFormat } from 'd3-time-format'
 
 defineProps<{
-  data: { name: Date, total: number }[]
+  data: { timestamp: string, value: number }[]
   alt?: string
 }>()
 
@@ -15,11 +15,11 @@ const tickFormat = (date: Date) => timeFormat('%b')(date)
   <VisXYContainer
     height="20rem"
     :data="data"
-    :x="(d: any) => d.name"
-    :y="(d: any) => d.total"
+    :x="(d: any) => d.timestamp"
+    :y="(d: any) => d.value"
     :aria-label="alt"
   >
-    <VisLine :x="(d: any) => d.name" :y="(d: any) => d.total" />
+    <VisLine :x="(d: any) => d.timestamp" :y="(d: any) => d.value" />
     <VisAxis type="x" :tick-format="tickFormat" />
     <VisAxis type="y" />
   </VisXYContainer>

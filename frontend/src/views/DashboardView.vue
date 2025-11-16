@@ -12,7 +12,7 @@ const {
   loading,
   eventVolume,
   alertTrends,
-  recentEvents,
+
   stats,
 } = storeToRefs(dashboardStore)
 
@@ -20,11 +20,7 @@ onMounted(() => {
   fetchDashboardMetrics()
 })
 
-const severityClasses: { [key: string]: string } = {
-  critical: 'bg-destructive/20 text-destructive',
-  high: 'bg-warning/20 text-warning',
-  medium: 'bg-primary/20 text-primary',
-}
+
 </script>
 
 <template>
@@ -60,22 +56,7 @@ const severityClasses: { [key: string]: string } = {
         </Card>
       </div>
 
-      <Card class="rounded-sm">
-        <template #header>
-          <h3 class="text-base font-semibold">Recent Critical Events</h3>
-        </template>
-        <template #default>
-          <ul class="-mx-4 sm:-mx-6">
-            <li v-for="event in recentEvents" :key="event.event" class="flex items-start justify-between border-b last:border-b-0 py-3 px-4 sm:px-6">
-              <div>
-                <p class="text-sm font-medium">{{ event.event }}</p>
-                <p class="text-xs text-muted-foreground">{{ event.timestamp }}</p>
-              </div>
-              <div :class="['rounded-full px-2 py-0.5 text-xs', severityClasses[event.severity]]">{{ event.severity }}</div>
-            </li>
-          </ul>
-        </template>
-      </Card>
+
     </template>
   </div>
 </template>

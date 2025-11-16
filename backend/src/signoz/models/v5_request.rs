@@ -324,7 +324,7 @@ pub struct FunctionArg {
     pub value: Option<Value>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct QueryRangeV5Response {
     pub r#type: String,
@@ -335,13 +335,13 @@ pub struct QueryRangeV5Response {
     pub warning: Option<Warning>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TimeSeriesData {
     pub results: Vec<QueryResult>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct QueryResult {
     pub query_name: String,
@@ -353,14 +353,14 @@ pub struct QueryResult {
     pub rows: Option<Vec<Row>>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Row {
     pub data: serde_json::Value,
     pub timestamp: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AggregationResult {
     pub index: u64,
@@ -377,27 +377,27 @@ pub struct AggregationResult {
     pub anomaly_scores: Vec<Series>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct AggregationMeta {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unit: Option<String>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct Series {
     #[serde(default)]
     pub labels: Vec<Label>,
     pub values: Vec<Point>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Label {
     pub key: LabelKey,
     pub value: Option<String>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LabelKey {
     pub name: String,
@@ -405,7 +405,7 @@ pub struct LabelKey {
     pub field_context: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct Point {
     pub timestamp: u64,
     pub value: f64,
@@ -417,12 +417,12 @@ pub struct Point {
     pub bucket: Option<Bucket>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct Bucket {
     pub step: u64,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Meta {
     pub rows_scanned: u64,
@@ -430,7 +430,7 @@ pub struct Meta {
     pub duration_ms: u64,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct Warning {
     pub message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -439,7 +439,7 @@ pub struct Warning {
     pub warnings: Vec<WarningInfo>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct WarningInfo {
     pub message: String,
 }

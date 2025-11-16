@@ -1,5 +1,10 @@
-use backend::{create_app, observability::{LogStyle, init_subscriber}, signoz};
 use axum::Router;
+use axum_test::TestServer;
+use backend::{
+    create_app,
+    observability::{init_subscriber, LogStyle},
+    signoz,
+};
 use test_context::AsyncTestContext;
 use tokio::sync::OnceCell;
 
@@ -11,6 +16,10 @@ impl TracingTestContext {
     pub fn create_app(&self) -> Router {
         let signoz_client = signoz::Client::builder().build().unwrap();
         create_app(signoz_client)
+    }
+
+    pub fn create_test_server(&self) -> TestServer {
+        TestServer::new(self.create_app()).unwrap()
     }
 }
 

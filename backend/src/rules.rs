@@ -12,10 +12,22 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 #[derive(Debug, Snafu)]
-pub enum RulesError {
+pub enum RuleConstructionError {
     #[snafu(display("Failed to read rule file from {path:?}"))]
     FileRead { source: std::io::Error, path: PathBuf },
 
+    #[snafu(display("Rule Error: {source}"))]
+    Rules { source: RulesError },
+}
+
+impl From<RulesError> for RuleConstructionError {
+    fn from(source: RulesError) -> Self {
+        RuleConstructionError::Rules { source }
+    }
+}
+
+#[derive(Debug, Snafu)]
+pub enum RulesError {
     #[snafu(display("Import failed: YAML content cannot be empty."))]
     EmptyYaml,
 
@@ -25,11 +37,8 @@ pub enum RulesError {
     #[snafu(display("Validation failed for rule #{index}: {source}"))]
     RuleDeserialization { source: serde_yaml::Error, index: usize },
 
-    #[snafu(display("Failed to convert rule to JSON: {source}"))]
-    JsonConversion { source: serde_json::Error },
-
     #[snafu(display("Validation failed for rule #{index}: {source}"))]
-    RuleValidation { source: jsonschema::ValidationError<'static>, index: usize },
+    RuleValidation { source: Box<jsonschema::ValidationError<'static>>, index: usize },
 }
 
 lazy_static! {
@@ -73,11 +82,11 @@ pub struct RuleBuilder {
 
 impl RuleBuilder {
     pub fn build(self, index: usize) -> Result<Rule, RulesError> {
-        let json_value = serde_json::to_value(&self).context(JsonConversionSnafu)?;
+        let json_value = serde_json::to_value(&self).unwrap();
 
         RULE_SCHEMA
             .validate(&json_value)
-            .map_err(|e| RulesError::RuleValidation { source: e.to_owned(), index })?;
+            .map_err(|e| RulesError::RuleValidation { source: Box::new(e.to_owned()), index })?;
 
         Ok(Rule {
             rule_description: self.rule_description,
@@ -119,11 +128,11 @@ pub fn from_yaml(body: &str) -> Result<Vec<Rule>, RulesError> {
     Ok(validated_rules)
 }
 
-pub fn from_yaml_file(path: &Path) -> Result<Vec<Rule>, RulesError> {
+pub fn from_yaml_file(path: &Path) -> Result<Vec<Rule>, RuleConstructionError> {
     let mut file = File::open(path).context(FileReadSnafu { path })?;
     let mut contents = String::new();
     file.read_to_string(&mut contents).context(FileReadSnafu { path })?;
-    from_yaml(&contents)
+    Ok(from_yaml(&contents)?)
 }
 
 impl Rule {
@@ -155,10 +164,11 @@ impl Rule {
         );
         let response = signoz_client.query_range_v5(&request).await?;
 
-        if let Some(aggregations) = &response.data.results[0].aggregations {
-            if !aggregations.is_empty() && !aggregations[0].series.is_empty() {
-                return Ok(aggregations[0].series[0].values[0].value > 0.0);
-            }
+        if let Some(aggregations) = &response.data.results[0].aggregations
+            && !aggregations.is_empty()
+            && !aggregations[0].series.is_empty()
+        {
+            return Ok(aggregations[0].series[0].values[0].value > 0.0);
         }
 
         Ok(false)

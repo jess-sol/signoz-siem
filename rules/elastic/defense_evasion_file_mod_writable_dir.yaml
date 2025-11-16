@@ -1,5 +1,6 @@
 ---
 rule_description: Identifies file permission modifications in common writable directories by a non-root user. Adversaries often drop files or payloads into a writable directory and change permissions prior to execution.
+rule_type: detection
 rule_name: file_permission_modification_in_writable_directory
 maturity: stable
 minimum_window: 5m

@@ -1,4 +1,4 @@
-use backend::{create_app, observability::init_subscriber, run_migrations};
+use backend::{create_app, observability::init_subscriber, run_migrations, signoz};
 use clap::{Parser, Subcommand};
 use dotenvy::dotenv;
 use tracing::info;
@@ -41,7 +41,8 @@ async fn main() {
 
     match &cli.command {
         Commands::Serve => {
-            let app = create_app();
+            let signoz_client = signoz::Client::builder().build().unwrap();
+            let app = create_app(signoz_client);
             let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
             info!("Listening on {}", listener.local_addr().unwrap());
             axum::serve(listener, app).with_graceful_shutdown(shutdown_signal()).await.unwrap();

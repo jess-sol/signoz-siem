@@ -1,5 +1,6 @@
+mod common;
+
 #[cfg(feature = "integration")]
-pub mod common;
 mod tests {
     use super::common::TracingTestContext;
     use backend::signoz::{

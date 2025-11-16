@@ -1,5 +1,6 @@
-use crate::models::api::rule::{Rule, get_dummy_rules};
+use crate::{models::api::rule::{Rule, get_dummy_rules}, signoz::Client as SignozClient};
 use axum::{
+    extract::State,
     Json, Router,
     http::StatusCode,
     routing::{get, post},
@@ -26,16 +27,23 @@ struct ImportResponse {
     success: bool,
 }
 
-pub fn create_route() -> Router {
-    Router::new().route("/rules", get(get_rules)).route("/rules/import", post(import_rules))
+#[derive(Clone)]
+pub struct AppState {
+    signoz_client: SignozClient,
 }
 
-async fn get_rules() -> Json<Vec<Rule>> {
+pub fn create_router(signoz_client: SignozClient) -> Router {
+    let app_state = AppState { signoz_client, };
+
+    Router::new().route("/rules", get(get_rules)).route("/rules/import", post(import_rules)).with_state(app_state)
+}
+
+async fn get_rules(State(state): State<AppState>) -> Json<Vec<Rule>> {
     info!("Get rules!!");
     Json(get_dummy_rules())
 }
 
-async fn import_rules(body: String) -> (StatusCode, Json<ImportResponse>) {
+async fn import_rules(State(state): State<AppState>, body: String) -> (StatusCode, Json<ImportResponse>) {
     if body.trim().is_empty() {
         return (
             StatusCode::BAD_REQUEST,

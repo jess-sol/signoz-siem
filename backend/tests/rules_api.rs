@@ -1,11 +1,9 @@
 mod common;
 
-use crate::common::TracingTestContext;
 use axum_test::TestServer;
-use backend::create_app;
+use common::TracingTestContext;
 use serde_json::Value;
 use test_context::test_context;
-
 
 /// Test the `GET /api/rules` endpoint.
 ///
@@ -14,8 +12,8 @@ use test_context::test_context;
 /// if the array is not empty, assuming there's some seed data.
 #[test_context(TracingTestContext)]
 #[tokio::test]
-async fn test_get_rules(_ctx: &mut TracingTestContext) {
-    let app = create_app();
+async fn test_get_rules(ctx: &mut TracingTestContext) {
+    let app = ctx.create_app();
     let server = TestServer::new(app).unwrap();
 
     let response = server.get("/api/rules").await;
@@ -32,8 +30,6 @@ async fn test_get_rules(_ctx: &mut TracingTestContext) {
     }
 }
 
-
-
 /// Test the `POST /api/rules/import` endpoint with an empty YAML content.
 ///
 /// This test verifies that the server correctly handles an empty request body
@@ -41,27 +37,20 @@ async fn test_get_rules(_ctx: &mut TracingTestContext) {
 /// that the YAML content cannot be empty.
 #[test_context(TracingTestContext)]
 #[tokio::test]
-async fn test_import_rules_empty_yaml(_ctx: &mut TracingTestContext) {
-    let app = create_app();
+async fn test_import_rules_empty_yaml(ctx: &mut TracingTestContext) {
+    let app = ctx.create_app();
     let server = TestServer::new(app).unwrap();
 
     let response = server.post("/api/rules/import").text("").await;
 
     response.assert_status_bad_request();
     let body: Value = response.json();
+    assert_eq!(body["success"], false, "Success field should be false for empty import");
     assert_eq!(
-        body["success"],
-        false,
-        "Success field should be false for empty import"
-    );
-    assert_eq!(
-        body["message"],
-        "Import failed: YAML content cannot be empty.",
+        body["message"], "Import failed: YAML content cannot be empty.",
         "Message should indicate empty content"
     );
 }
-
-
 
 /// Test the `POST /api/rules/import` endpoint with invalid YAML content.
 ///
@@ -70,27 +59,20 @@ async fn test_import_rules_empty_yaml(_ctx: &mut TracingTestContext) {
 /// that the import failed due to an invalid YAML format.
 #[test_context(TracingTestContext)]
 #[tokio::test]
-async fn test_import_rules_invalid_yaml(_ctx: &mut TracingTestContext) {
-    let app = create_app();
+async fn test_import_rules_invalid_yaml(ctx: &mut TracingTestContext) {
+    let app = ctx.create_app();
     let server = TestServer::new(app).unwrap();
 
-    let response = server
-        .post("/api/rules/import")
-        .text("this: is: not: valid: yaml")
-        .await;
+    let response = server.post("/api/rules/import").text("this: is: not: valid: yaml").await;
 
     response.assert_status_bad_request();
     let body: Value = response.json();
     assert_eq!(body["success"], false);
     assert!(
-        body["message"]
-            .to_string()
-            .contains("Invalid YAML format"),
+        body["message"].to_string().contains("Invalid YAML format"),
         "Message should indicate invalid YAML"
     );
 }
-
-
 
 /// Test the `POST /api/rules/import` endpoint with a rule that has an invalid schema.
 ///
@@ -100,8 +82,8 @@ async fn test_import_rules_invalid_yaml(_ctx: &mut TracingTestContext) {
 /// validation failed for the rule.
 #[test_context(TracingTestContext)]
 #[tokio::test]
-async fn test_import_rules_invalid_schema(_ctx: &mut TracingTestContext) {
-    let app = create_app();
+async fn test_import_rules_invalid_schema(ctx: &mut TracingTestContext) {
+    let app = ctx.create_app();
     let server = TestServer::new(app).unwrap();
 
     let invalid_rule_yaml = r#"
@@ -110,23 +92,16 @@ rule_description: "This rule is missing several required fields."
 # Missing rule_type, severity, maturity, query_type, minimum_window, and query
 "#;
 
-    let response = server
-        .post("/api/rules/import")
-        .text(invalid_rule_yaml)
-        .await;
+    let response = server.post("/api/rules/import").text(invalid_rule_yaml).await;
 
     response.assert_status_bad_request();
     let body: Value = response.json();
     assert_eq!(body["success"], false);
     assert!(
-        body["message"]
-            .to_string()
-            .contains("Validation failed for rule #1"),
+        body["message"].to_string().contains("Validation failed for rule #1"),
         "Message should indicate schema validation failure"
     );
 }
-
-
 
 /// Test the `POST /api/rules/import` endpoint with a valid rule.
 ///
@@ -135,8 +110,8 @@ rule_description: "This rule is missing several required fields."
 /// indicating that the rule was successfully validated and imported.
 #[test_context(TracingTestContext)]
 #[tokio::test]
-async fn test_import_rules_valid_rule(_ctx: &mut TracingTestContext) {
-    let app = create_app();
+async fn test_import_rules_valid_rule(ctx: &mut TracingTestContext) {
+    let app = ctx.create_app();
     let server = TestServer::new(app).unwrap();
 
     // This YAML should match the structure in schemas/alert_rule.schema.json
@@ -157,17 +132,10 @@ references:
   - "https://example.com/rule"
 "#;
 
-    let response = server
-        .post("/api/rules/import")
-        .text(valid_rule_yaml)
-        .await;
+    let response = server.post("/api/rules/import").text(valid_rule_yaml).await;
 
     response.assert_status_ok();
     let body: Value = response.json();
     assert_eq!(body["success"], true);
-    assert_eq!(
-        body["message"],
-        "Successfully validated and imported 1 rules"
-    );
+    assert_eq!(body["message"], "Successfully validated and imported 1 rules");
 }
-

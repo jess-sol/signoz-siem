@@ -2,6 +2,7 @@ use axum::Router;
 use axum_tracing_opentelemetry::middleware::{OtelAxumLayer, OtelInResponseLayer};
 use tower_http::cors::{Any, CorsLayer};
 use tracing::{info, warn};
+use crate::signoz::Client as SignozClient;
 
 use std::env;
 
@@ -10,12 +11,12 @@ pub mod observability;
 pub mod routes;
 pub mod signoz;
 
-pub fn create_app() -> Router {
+pub fn create_app(signoz_client: SignozClient) -> Router {
     let app_router = Router::new()
         .merge(routes::cases::create_router())
-        .merge(routes::dashboard::create_router())
+        .merge(routes::dashboard::create_router(signoz_client.clone()))
         .merge(routes::alerts::create_route())
-        .merge(routes::rules::create_route());
+        .merge(routes::rules::create_router(signoz_client));
 
     let api_router = Router::new()
         .nest("/api", app_router)

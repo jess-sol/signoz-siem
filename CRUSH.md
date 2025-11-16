@@ -1,10 +1,19 @@
 # CRUSH Application Specification
 
-IMPORTANT: Before using a version, ALWAYS check if it's the latest by searching. If unsure, use placeholder instead of version.
+# Using skaffold
+
+- Assume `skaffold dev` is running.
+- Don't try to run `cargo run serve`, instead connect to it at `http://localhost:3000`.
+- Access logs for backend using `kubectl --context kind-kind logs deployment/backend`.
+- Access logs for frontend using `kubectl --context kind-kind logs deployment/frontend`.
+- Connect to frontend using `http://localhost:5173/`
+
 
 This document outlines the specification for a backend Rust application and a frontend Vue.js application.
 
 ## Backend Rust Application
+
+IMPORTANT: Before using a version, ALWAYS check if it's the latest by searching (`cargo search`). If unsure, use placeholder instead of version.
 
 ### Core Technologies
 - **Web Framework**: Axum/Tower for building a REST API.

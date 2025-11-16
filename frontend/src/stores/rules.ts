@@ -1,10 +1,10 @@
 import { defineStore } from 'pinia'
 import apiClient from '@/api/client'
-import type { Rule } from '@/types/generated'
+import type { ApiRule } from '@/types/generated'
 
 export const useRuleStore = defineStore('rules', {
   state: () => ({
-    rules: [] as Rule[],
+    rules: [] as ApiRule[],
     loading: false,
     error: null as string | null,
   }),

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRuleStore } from '@/stores/rules'
-import type { Rule } from '@/types/generated'
+import type { RuleSpec } from '@/types/generated'
 import { Upload, ShieldCheck, ShieldOff } from 'lucide-vue-next'
 import Button from '@/components/ui/Button.vue'
 import Slideover from '@/components/ui/Slideover.vue'
@@ -47,7 +47,7 @@ const submitImport = async () => {
 }
 
 
-const severityColor = computed(() => (severity: Rule['rule_severity']) => {
+const severityColor = computed(() => (severity: RuleSpec['rule_severity']) => {
   switch (severity) {
     case 'Low': return 'bg-blue-500/20 text-blue-500'
     case 'Medium': return 'bg-yellow-500/20 text-yellow-500'
@@ -57,7 +57,7 @@ const severityColor = computed(() => (severity: Rule['rule_severity']) => {
   }
 })
 
-const maturityColor = computed(() => (maturity: Rule['maturity']) => {
+const maturityColor = computed(() => (maturity: RuleSpec['maturity']) => {
   switch (maturity) {
     case 'development': return 'bg-purple-500/20 text-purple-500'
     case 'testing': return 'bg-orange-500/20 text-orange-500'
@@ -81,28 +81,28 @@ const maturityColor = computed(() => (maturity: Rule['maturity']) => {
     <div v-if="ruleStore.loading && !ruleStore.rules.length" class="mt-4">Loading rules...</div>
     <div v-else-if="ruleStore.error" class="mt-4 text-destructive">{{ ruleStore.error }}</div>
     <ul v-else class="mt-4 space-y-4">
-      <li v-for="rule in ruleStore.rules" :key="rule.rule_name" class="p-4 border rounded-lg card transition-colors duration-200">
+      <li v-for="rule in ruleStore.rules" :key="rule.id" class="p-4 border rounded-lg card transition-colors duration-200">
         <div class="flex justify-between items-start">
           <div>
             <div class="flex items-center gap-x-4 mb-2">
+              <h2 class="font-semibold text-lg">{{ rule.spec.rule_name }}</h2>
               <span
                 class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full"
-                :class="severityColor(rule.rule_severity)"
+                :class="severityColor(rule.spec.rule_severity)"
               >
-                {{ rule.rule_severity }}
+                {{ rule.spec.rule_severity }}
               </span>
-              <span class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full" :class="maturityColor(rule.maturity)">
-                {{ rule.maturity }}
+              <span class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full" :class="maturityColor(rule.spec.maturity)">
+                {{ rule.spec.maturity }}
               </span>
-              <span v-for="integ in rule.integration" :key="integ" class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full bg-secondary text-secondary-foreground">
+              <span v-for="integ in rule.spec.integration" :key="integ" class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full bg-secondary text-secondary-foreground">
                 {{ integ }}
               </span>
             </div>
-            <h2 class="font-semibold text-lg">{{ rule.rule_name }}</h2>
-            <p class="text-sm text-muted-foreground mt-1">{{ rule.rule_description }}</p>
+            <p class="text-sm text-muted-foreground mt-1">{{ rule.spec.rule_description }}</p>
           </div>
           <div>
-            <ShieldCheck v-if="rule.enabled" class="h-5 w-5 text-success" />
+            <ShieldCheck v-if="rule.spec.enabled" class="h-5 w-5 text-success" />
             <ShieldOff v-else class="h-5 w-5 text-muted-foreground" />
           </div>
         </div>

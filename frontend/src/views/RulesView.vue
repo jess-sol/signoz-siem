@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Tooltip from '@/components/ui/Tooltip.vue'
+import { formatDistanceToNow } from 'date-fns'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRuleStore } from '@/stores/rules'
 import type { RuleSpec } from '@/types/generated'
@@ -56,6 +58,10 @@ const submitImport = async () => {
   }
 }
 
+const formatLastChecked = (date: string | null) => {
+  if (!date) return 'Never'
+  return `${formatDistanceToNow(new Date(date))} ago`
+}
 
 const severityColor = computed(() => (severity: RuleSpec['rule_severity']) => {
   switch (severity) {
@@ -111,7 +117,9 @@ const maturityColor = computed(() => (maturity: RuleSpec['maturity']) => {
           </div>
           <div class="flex items-center gap-x-2">
             <Flame v-if="rule.is_firing" class="h-5 w-5 text-destructive" />
-            <ShieldCheck v-if="rule.spec.enabled" class="h-5 w-5 text-success" />
+            <Tooltip v-if="rule.spec.enabled" :text="`Last checked: ${formatLastChecked(rule.last_checked_at)}`">
+              <ShieldCheck class="h-5 w-5 text-success" />
+            </Tooltip>
             <ShieldOff v-else class="h-5 w-5 text-muted-foreground" />
           </div>
         </div>

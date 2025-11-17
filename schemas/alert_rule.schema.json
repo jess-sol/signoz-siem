@@ -46,6 +46,10 @@
         "high"
       ]
     },
+    "notes": {
+      "type": "string",
+      "description": "Notes for the rule, including any setup steps, false positive tuning guidance, or operational considerations."
+    },
     "maturity": {
       "type": "string",
       "description": "The development and testing status of the rule.",

@@ -1,12 +1,10 @@
-use backend::{
-    api, create_app, observability::init_subscriber, rule_engine, run_migrations, signoz,
-};
+use backend::{create_app, observability::init_subscriber, rule_engine, run_migrations, signoz};
 use clap::{Parser, Subcommand};
 use dotenvy::dotenv;
-use specta::TypeCollection;
-use specta_typescript::Typescript;
 use std::env;
 use tracing::info;
+
+mod cli;
 
 #[derive(Parser)]
 #[command(author, about, long_about = None)]
@@ -29,8 +27,9 @@ enum Commands {
     Migrate,
     /// Prints version information
     Version,
-    /// Exports typescript types
-    ExportTypes,
+    /// Development commands
+    #[command(subcommand)]
+    Dev(cli::DevCommands),
 }
 
 #[tokio::main]
@@ -49,7 +48,7 @@ async fn main() {
     use sqlx::postgres::PgPoolOptions;
     use std::env;
 
-    match &cli.command {
+    match cli.command {
         Commands::Serve => {
             let database_url = env::var("DATABASE_URL").expect("DATABASE_URL must be set");
             let pool = PgPoolOptions::new()
@@ -74,24 +73,8 @@ async fn main() {
         Commands::Version => {
             info!("Version: {}", env!("CARGO_PKG_VERSION"));
         }
-        Commands::ExportTypes => {
-            let mut types = TypeCollection::default();
-            // You don't need to specify `GenericType` or `MyEnum` because they are referenced by `TypeOne`
-            let types = types
-                .register::<api::alert::Alert>()
-                .register::<api::rules::ApiRule>()
-                .register::<rule_engine::RuleSpec>()
-                .register::<api::dashboard::TimeSeriesData>()
-                .register::<api::dashboard::Stat>()
-                .register::<api::dashboard::DashboardMetrics>()
-                .register::<api::dashboard::DashboardStats>()
-                .register::<api::case::Case>()
-                .register::<api::case::TimelineItem>();
-
-            Typescript::default()
-                .bigint(specta_typescript::BigIntExportBehavior::BigInt)
-                .export_to("../frontend/src/types/generated.ts", types)
-                .unwrap();
+        Commands::Dev(command) => {
+            cli::handle_dev_command(command).await;
         }
     }
 

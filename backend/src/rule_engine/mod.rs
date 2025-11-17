@@ -25,13 +25,9 @@ pub async fn start_polling(db_pool: PgPool, signoz_client: SignozClient) {
 
 #[instrument(skip_all)]
 async fn check_rules(db_pool: PgPool, signoz_client: SignozClient) {
-    match db_rule::get_all(&db_pool).await {
+    match db_rule::get_all(&db_pool, true).await {
         Ok(rules) => {
             for db_rule in rules {
-                if !db_rule.enabled {
-                    continue;
-                }
-
                 let rule = db_rule.rule.clone();
                 let span = info_span!("check_rule", rule = %rule.rule_name);
                 let db_pool_clone = db_pool.clone();

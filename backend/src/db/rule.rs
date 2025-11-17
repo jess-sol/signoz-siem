@@ -85,8 +85,15 @@ pub async fn create(
     .await
 }
 
-pub async fn get_all(pool: &sqlx::PgPool) -> Result<Vec<Rule>, sqlx::Error> {
-    sqlx::query_as::<_, Rule>("SELECT * FROM rules").fetch_all(pool).await
+pub async fn get_all(pool: &sqlx::PgPool, enabled_only: bool) -> Result<Vec<Rule>, sqlx::Error> {
+    let mut builder: sqlx::QueryBuilder<Postgres> =
+        sqlx::QueryBuilder::new("SELECT * FROM rules");
+
+    if enabled_only {
+        builder.push(" WHERE enabled = true");
+    }
+
+    builder.build_query_as().fetch_all(pool).await
 }
 
 pub async fn get(pool: &sqlx::PgPool, id: Uuid) -> Result<Rule, sqlx::Error> {

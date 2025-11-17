@@ -28,7 +28,7 @@ pub fn create_router() -> Router<AppState> {
 }
 
 async fn get_rules(State(state): State<AppState>) -> Result<Json<Vec<ApiRule>>, StatusCode> {
-    db_rule::get_all(&state.db_pool)
+    db_rule::get_all(&state.db_pool, false)
         .await
         .map(|db_rules| {
             let rules = db_rules.into_iter().map(ApiRule::from).collect();

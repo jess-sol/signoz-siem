@@ -28,6 +28,7 @@ enum Commands {
     /// Prints version information
     Version,
     /// Development commands
+    #[cfg(debug_assertions)]
     #[command(subcommand)]
     Dev(cli::DevCommands),
 }
@@ -73,6 +74,7 @@ async fn main() {
         Commands::Version => {
             info!("Version: {}", env!("CARGO_PKG_VERSION"));
         }
+        #[cfg(debug_assertions)]
         Commands::Dev(command) => {
             cli::handle_dev_command(command).await;
         }

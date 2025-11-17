@@ -31,6 +31,7 @@ async fn get_dashboard_metrics(
 
     let start = end - Duration::from_secs(60 * 60 * 24).as_millis() as i64; // 24 hours ago
 
+    // Total number of events query
     let query_a = Query::builder()
         .name("A")
         .signal("logs")

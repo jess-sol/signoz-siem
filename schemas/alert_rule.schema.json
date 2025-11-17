@@ -77,7 +77,7 @@
       "const": "signoz_v5"
     },
     "minimum_window": {
-      "type": "string",
+      "type": ["string", "null"],
       "description": "The minimum time window required for the query to be effective, specified as a string (s=seconds, m=minutes, h=hours, d=days).",
       "pattern": "^\\d+[smhd]$",
       "examples": [
@@ -118,7 +118,6 @@
     "rule_severity",
     "maturity",
     "query_type",
-    "minimum_window",
     "query"
   ]
 }

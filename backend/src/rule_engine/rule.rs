@@ -30,14 +30,17 @@ impl From<RulesError> for RuleConstructionError {
 
 #[derive(Debug, Snafu)]
 pub enum RulesError {
-    #[snafu(display("Import failed: YAML content cannot be empty."))]
+    #[snafu(display("Import failed: YAML content cannot be empty"))]
     EmptyYaml,
 
-    #[snafu(display("Import failed: Invalid YAML format."))]
+    #[snafu(display("Import failed: Invalid YAML format: {source}"))]
     YamlParse { source: serde_yaml::Error },
 
-    #[snafu(display("Validation failed for rule #{index}: {source}"))]
+    #[snafu(display("Deserialization failed for rule #{index}: {source}"))]
     RuleDeserialization { source: serde_yaml::Error, index: usize },
+
+    #[snafu(display("Failed to convert validated rule into struct #{index}: {source}"))]
+    RuleJsonDeserialization { source: serde_json::Error, index: usize },
 
     #[snafu(display("Validation failed for rule #{index}: {source}"))]
     RuleValidation { source: Box<jsonschema::ValidationError<'static>>, index: usize },
@@ -59,7 +62,7 @@ pub struct RuleSpec {
     pub rule_name: String,
     pub rule_type: String,
     pub maturity: String,
-    pub minimum_window: String,
+    pub minimum_window: Option<String>,
     pub rule_severity: String,
     pub mitre: Vec<String>,
     pub query_type: String,
@@ -74,7 +77,7 @@ pub struct RuleBuilder {
     rule_name: String,
     rule_type: String,
     maturity: String,
-    minimum_window: String,
+    minimum_window: Option<String>,
     rule_severity: String,
     mitre: Vec<String>,
     query_type: String,
@@ -84,6 +87,17 @@ pub struct RuleBuilder {
 }
 
 impl RuleBuilder {
+    pub fn from_yaml(value: serde_yaml::Value, index: usize) -> Result<Self, RulesError> {
+        let value: serde_json::Value =
+            serde_yaml::from_value(value).context(RuleDeserializationSnafu { index })?;
+
+        RULE_SCHEMA
+            .validate(&value)
+            .map_err(|e| RulesError::RuleValidation { source: Box::new(e.to_owned()), index })?;
+
+        serde_json::from_value(value).context(RuleJsonDeserializationSnafu { index })
+    }
+
     pub fn build(self, index: usize) -> Result<RuleSpec, RulesError> {
         let json_value = serde_json::to_value(&self).unwrap();
 
@@ -91,20 +105,7 @@ impl RuleBuilder {
             .validate(&json_value)
             .map_err(|e| RulesError::RuleValidation { source: Box::new(e.to_owned()), index })?;
 
-        Ok(RuleSpec {
-            enabled: true,
-            rule_description: self.rule_description,
-            rule_name: self.rule_name,
-            rule_type: self.rule_type,
-            maturity: self.maturity,
-            minimum_window: self.minimum_window,
-            rule_severity: self.rule_severity,
-            mitre: self.mitre,
-            query_type: self.query_type,
-            integration: self.integration,
-            query: self.query,
-            references: self.references,
-        })
+        serde_json::from_value(json_value).context(RuleJsonDeserializationSnafu { index })
     }
 }
 
@@ -124,8 +125,7 @@ pub fn from_yaml(body: &str) -> Result<Vec<RuleSpec>, RulesError> {
     let mut validated_rules = Vec::new();
 
     for (i, rule_value) in rules_to_validate.iter().enumerate() {
-        let builder: RuleBuilder = serde_yaml::from_value(rule_value.clone())
-            .context(RuleDeserializationSnafu { index: i + 1 })?;
+        let builder: RuleBuilder = RuleBuilder::from_yaml(rule_value.clone(), i + 1)?;
         validated_rules.push(builder.build(i + 1)?);
     }
 

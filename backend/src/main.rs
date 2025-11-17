@@ -1,5 +1,6 @@
-
-use backend::{api, create_app, observability::init_subscriber, run_migrations, signoz, rule_engine};
+use backend::{
+    api, create_app, observability::init_subscriber, rule_engine, run_migrations, signoz,
+};
 use clap::{Parser, Subcommand};
 use dotenvy::dotenv;
 use specta::TypeCollection;
@@ -62,7 +63,7 @@ async fn main() {
             info!("Listening on {}", listener.local_addr().unwrap());
 
             tokio::spawn(async move {
-                rule_engine::start_polling(pool, signoz_client).await;
+                rule_engine::start_polling(&pool, &signoz_client).await;
             });
 
             axum::serve(listener, app).with_graceful_shutdown(shutdown_signal()).await.unwrap();

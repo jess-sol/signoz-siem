@@ -86,8 +86,7 @@ pub async fn create(
 }
 
 pub async fn get_all(pool: &sqlx::PgPool, enabled_only: bool) -> Result<Vec<Rule>, sqlx::Error> {
-    let mut builder: sqlx::QueryBuilder<Postgres> =
-        sqlx::QueryBuilder::new("SELECT * FROM rules");
+    let mut builder: sqlx::QueryBuilder<Postgres> = sqlx::QueryBuilder::new("SELECT * FROM rules");
 
     if enabled_only {
         builder.push(" WHERE enabled = true");

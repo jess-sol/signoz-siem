@@ -20,7 +20,8 @@ build:
       dockerfile: backend/Dockerfile.dev
     sync:
       infer:
-      - 'backend/**/*'
+      - 'backend/src/**/*'
+      - 'backend/tests/**/*'
 portForward:
 - resourceType: service
   resourceName: frontend

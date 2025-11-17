@@ -35,3 +35,32 @@ pub async fn get_all(db_pool: &PgPool) -> Result<Vec<Alert>> {
         .await
         .context(SqlxSnafu)
 }
+
+#[derive(Debug, Default)]
+pub struct CreateAlert {
+    pub rule_id: Option<i32>,
+    pub title: String,
+    pub description: Option<String>,
+    pub severity: AlertSeverity,
+    pub status: AlertStatus,
+    pub source: Option<String>,
+}
+
+pub async fn create(db_pool: &PgPool, alert: CreateAlert) -> Result<Alert> {
+    sqlx::query_as(
+        r#"
+        INSERT INTO alerts (rule_id, title, description, severity, status, source)
+        VALUES ($1, $2, $3, $4, $5, $6)
+        RETURNING *
+        "#,
+    )
+    .bind(alert.rule_id)
+    .bind(alert.title)
+    .bind(alert.description)
+    .bind(alert.severity)
+    .bind(alert.status)
+    .bind(alert.source)
+    .fetch_one(db_pool)
+    .await
+    .context(SqlxSnafu)
+}

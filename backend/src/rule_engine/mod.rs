@@ -1,12 +1,18 @@
-use crate::db::rule::{self as db_rule, UpdateRule};
-use crate::signoz::Client as SignozClient;
+use crate::{
+    api,
+    db::{
+        alert::{self as db_alert, CreateAlert},
+        rule::{self as db_rule, UpdateRule},
+    },
+    signoz::Client as SignozClient,
+};
 use sqlx::PgPool;
 use std::time::Duration;
 use tokio::time;
-use tracing::{Instrument, error, info, info_span, instrument};
+use tracing::{error, info, info_span, instrument, Instrument};
 
 pub mod rule;
-pub use rule::{RuleSpec, from_yaml, from_yaml_file};
+pub use rule::{from_yaml, from_yaml_file, RuleSpec};
 
 pub async fn start_polling(db_pool: PgPool, signoz_client: SignozClient) {
     let mut interval = time::interval(Duration::from_secs(10));
@@ -37,17 +43,26 @@ async fn check_rules(db_pool: PgPool, signoz_client: SignozClient) {
                         info!("Check result: {:?}", result);
                         let is_firing = result.unwrap_or(false);
 
-                        if db_rule.is_firing != is_firing {
+                        if is_firing && db_rule.is_firing != is_firing {
                             let payload =
                                 UpdateRule { is_firing: Some(is_firing), ..Default::default() };
-                            if let Err(e) = crate::db::rule::partial_update(
-                                &db_pool_clone,
-                                db_rule.uid,
-                                &payload,
-                            )
-                            .await
+                            if let Err(e) =
+                                crate::db::rule::partial_update(&db_pool_clone, db_rule.uid, &payload)
+                                    .await
                             {
                                 error!("Failed to update rule: {}", e);
+                            }
+
+                            let alert = CreateAlert {
+                                rule_id: Some(db_rule.id),
+                                title: db_rule.rule.rule_name.clone(),
+                                description: Some(db_rule.rule.rule_description.clone()),
+                                severity: api::alert::AlertSeverity::High,
+                                status: api::alert::AlertStatus::New,
+                                source: Some("rule_engine".to_string()),
+                            };
+                            if let Err(e) = db_alert::create(&db_pool_clone, alert).await {
+                                error!("Failed to create alert: {}", e);
                             }
                         }
                     }

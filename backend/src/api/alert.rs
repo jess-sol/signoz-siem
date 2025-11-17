@@ -3,18 +3,20 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use uuid::Uuid;
 
-#[derive(Debug, Serialize, Deserialize, Clone, Type, sqlx::Type)]
+#[derive(Debug, Serialize, Deserialize, Clone, Type, sqlx::Type, Default)]
 #[sqlx(type_name = "alert_severity")]
 pub enum AlertSeverity {
     Critical,
+    #[default]
     High,
     Medium,
     Low,
 }
 
-#[derive(Debug, Serialize, Deserialize, Clone, Type, sqlx::Type)]
+#[derive(Debug, Serialize, Deserialize, Clone, Type, sqlx::Type, Default)]
 #[sqlx(type_name = "alert_status")]
 pub enum AlertStatus {
+    #[default]
     New,
     Acknowledged,
     InProgress,

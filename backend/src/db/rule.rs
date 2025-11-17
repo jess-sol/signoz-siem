@@ -55,6 +55,8 @@ impl<'r> FromRow<'r, PgRow> for Rule {
 pub struct UpdateRule {
     pub enabled: Option<bool>,
     pub is_firing: Option<bool>,
+    pub last_checked_at: Option<DateTime<Utc>>,
+    pub last_failure_at: Option<DateTime<Utc>>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -105,6 +107,16 @@ pub async fn partial_update(
     if let Some(is_firing) = payload.is_firing {
         builder.push(", is_firing = ");
         builder.push_bind(is_firing);
+    }
+
+    if let Some(last_checked_at) = payload.last_checked_at {
+        builder.push(", last_checked_at = ");
+        builder.push_bind(last_checked_at);
+    }
+
+    if let Some(last_failure_at) = payload.last_failure_at {
+        builder.push(", last_failure_at = ");
+        builder.push_bind(last_failure_at);
     }
 
     builder.push(" WHERE uid = ");

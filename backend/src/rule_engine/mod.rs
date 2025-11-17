@@ -39,20 +39,33 @@ async fn check_rules(db_pool: PgPool, signoz_client: SignozClient) {
 
                 tokio::spawn(
                     async move {
-                        let result = rule.check(&signoz_client_clone).await;
-                        info!("Check result: {:?}", result);
-                        let is_firing = result.unwrap_or(false);
+                        let mut payload = UpdateRule {
+                            last_checked_at: Some(chrono::Utc::now()),
+                            ..Default::default()
+                        };
 
-                        if is_firing && db_rule.is_firing != is_firing {
-                            let payload =
-                                UpdateRule { is_firing: Some(is_firing), ..Default::default() };
-                            if let Err(e) =
-                                crate::db::rule::partial_update(&db_pool_clone, db_rule.uid, &payload)
-                                    .await
-                            {
-                                error!("Failed to update rule: {}", e);
+                        let is_firing = match rule.check(&signoz_client_clone).await {
+                            Ok(is_firing) => is_firing,
+                            Err(e) => {
+                                error!("Failed to check rule: {}", e);
+                                payload.last_failure_at = Some(chrono::Utc::now());
+                                false
                             }
+                        };
+                        info!("Check result: is_firing={}", is_firing);
 
+                        if db_rule.is_firing != is_firing {
+                            payload.is_firing = Some(is_firing);
+                        }
+
+                        if let Err(e) =
+                            crate::db::rule::partial_update(&db_pool_clone, db_rule.uid, &payload)
+                                .await
+                        {
+                            error!("Failed to update rule: {}", e);
+                        }
+
+                        if is_firing {
                             let alert = CreateAlert {
                                 rule_id: Some(db_rule.id),
                                 title: db_rule.rule.rule_name.clone(),

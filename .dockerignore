@@ -11,3 +11,8 @@ skaffold.yaml
 
 frontend/lovable
 backend/target
+
+# README files
+readme.md
+backend/readme.md
+frontend/readme.md

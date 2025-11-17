@@ -12,18 +12,15 @@ build:
       dockerfile: Dockerfile.dev
     sync:
       infer:
-      - 'src/**/*.js'
-      - 'src/**/*.ts'
-      - 'src/**/*.vue'
-      - 'src/**/*.css'
+      - 'src/**/*'
+      - 'index.html'
   - image: signoz-siem-backend
     context: .
     docker:
       dockerfile: backend/Dockerfile.dev
     sync:
       infer:
-      - 'backend/Cargo.*'
-      - 'backend/src/**/*.rs'
+      - 'backend/**/*'
 portForward:
 - resourceType: service
   resourceName: frontend

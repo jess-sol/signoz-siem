@@ -16,9 +16,9 @@ pub struct Rule {
     pub rule_description: String,
     pub rule_type: Option<String>,
     pub rule_severity: Option<String>,
-    pub maturity: Option<String>,
-    pub mitre: Option<Vec<String>>,
-    pub integration: Option<Vec<String>>,
+    pub rule_maturity: Option<String>,
+    pub rule_mitre: Option<Vec<String>>,
+    pub rule_integration: Option<Vec<String>>,
     pub rule: RuleSpec,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
@@ -37,9 +37,9 @@ impl<'r> FromRow<'r, PgRow> for Rule {
             rule_description: row.try_get("rule_description")?,
             rule_type: row.try_get("rule_type")?,
             rule_severity: row.try_get("rule_severity")?,
-            maturity: row.try_get("maturity")?,
-            mitre: row.try_get("mitre")?,
-            integration: row.try_get("integration")?,
+            rule_maturity: row.try_get("rule_maturity")?,
+            rule_mitre: row.try_get("rule_mitre")?,
+            rule_integration: row.try_get("rule_integration")?,
             rule: details,
             created_at: row.try_get("created_at")?,
             updated_at: row.try_get("updated_at")?,
@@ -63,7 +63,7 @@ pub async fn create(
     sqlx::query_as::<_, Rule>(
         r#"
         INSERT INTO rules (
-            enabled, rule_name, rule_description, rule_type, rule_severity, maturity, mitre, integration, rule
+            enabled, rule_name, rule_description, rule_type, rule_severity, rule_maturity, rule_mitre, rule_integration, rule
         )
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
         RETURNING *

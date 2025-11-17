@@ -105,7 +105,7 @@ const maturityColor = computed(() => (maturity: RuleSpec['maturity']) => {
     <div v-if="ruleStore.loading && !ruleStore.rules.length" class="mt-4">Loading rules...</div>
     <div v-else-if="ruleStore.error" class="mt-4 text-destructive">{{ ruleStore.error }}</div>
     <ul v-else class="mt-4 space-y-4">
-      <li v-for="rule in ruleStore.rules" :key="rule.id" class="p-4 border rounded-lg card transition-colors duration-200">
+      <li v-for="rule in ruleStore.rules" :key="rule.uid" class="p-4 border rounded-lg card transition-colors duration-200">
         <div class="flex justify-between items-center mb-2">
           <div class="flex items-center gap-x-4">
             <h2 class="font-semibold text-lg">{{ rule.spec.rule_name }}</h2>
@@ -125,9 +125,9 @@ const maturityColor = computed(() => (maturity: RuleSpec['maturity']) => {
           <div class="flex items-center gap-x-2">
             <Flame v-if="rule.is_firing" class="h-5 w-5 text-destructive" />
             <Tooltip v-if="rule.enabled" :text="`Last checked: ${formatLastChecked(rule.last_checked_at)}`">
-              <ShieldCheck @click="ruleStore.toggleRule(rule.id, rule.enabled)" class="h-5 w-5 text-success cursor-pointer" />
+              <ShieldCheck @click="ruleStore.toggleRule(rule.uid, rule.enabled)" class="h-5 w-5 text-success cursor-pointer" />
             </Tooltip>
-            <ShieldOff v-else @click="ruleStore.toggleRule(rule.id, rule.enabled)" class="h-5 w-5 text-muted-foreground cursor-pointer" />
+            <ShieldOff v-else @click="ruleStore.toggleRule(rule.uid, rule.enabled)" class="h-5 w-5 text-muted-foreground cursor-pointer" />
           </div>
         </div>
         <p class="text-sm text-muted-foreground">{{ rule.spec.rule_description }}</p>

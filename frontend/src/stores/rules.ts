@@ -30,7 +30,7 @@ export const useRuleStore = defineStore('rules', {
       try {
         const response = await apiClient.post(endpoint);
         const updatedRule = response.data as ApiRule;
-        const ruleIndex = this.rules.findIndex(r => r.id === ruleId);
+        const ruleIndex = this.rules.findIndex(r => r.uid === ruleId);
         if (ruleIndex !== -1) {
           this.rules[ruleIndex] = updatedRule;
         }

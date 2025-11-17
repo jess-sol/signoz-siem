@@ -62,6 +62,8 @@ const onMouseEnter = async () => {
     },
   }[props.position]
 
+  if (!pos) return;
+
   let top = pos.top
   let left = pos.left
 

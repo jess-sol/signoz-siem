@@ -48,10 +48,17 @@ const submitImport = async () => {
     if (result.success) {
       ruleStore.fetchRules()
     }
-  } catch (e) {
-    importStatus.value = {
-      message: 'An unexpected error occurred.',
-      success: false,
+  } catch (e: any) {
+    if (e.response && e.response.data && e.response.data.message) {
+      importStatus.value = {
+        message: e.response.data.message,
+        success: false,
+      };
+    } else {
+      importStatus.value = {
+        message: 'An unexpected error occurred.',
+        success: false,
+      };
     }
   } finally {
     isImporting.value = false

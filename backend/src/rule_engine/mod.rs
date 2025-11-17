@@ -64,7 +64,7 @@ async fn process_rule_check(db_pool: &PgPool, signoz_client: &SignozClient, db_r
         error!("Failed to update rule: {}", e);
     }
 
-    if is_firing {
+    if is_firing && !db_rule.is_firing {
         let alert = CreateAlert {
             rule_id: Some(db_rule.id),
             title: db_rule.rule.rule_name.clone(),

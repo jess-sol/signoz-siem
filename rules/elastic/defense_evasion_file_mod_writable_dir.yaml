@@ -3,7 +3,6 @@ rule_description: Identifies file permission modifications in common writable di
 rule_type: detection
 rule_name: file_permission_modification_in_writable_directory
 maturity: stable
-minimum_window: 5m
 rule_severity: low
 mitre: [T1222]
 query_type: signoz_v5

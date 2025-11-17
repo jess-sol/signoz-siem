@@ -16,7 +16,7 @@ onMounted(() => {
   alertStore.fetchAlerts()
 })
 
-const handleAlertClick = (alertId: number) => {
+const handleAlertClick = (alertId: string) => {
   router.push(`/alerts/${alertId}`)
 }
 
@@ -24,7 +24,7 @@ const closeSlideover = () => {
   router.push('/alerts')
 }
 
-const formatAlertId = (id: number) => `ALERT-${String(id).padStart(4, '0')}`
+const formatAlertId = (uid: string) => `ALERT-${uid.substring(0, 8).toUpperCase()}`
 
 const statusColor = computed(() => (status: AlertStatus) => {
   switch (status) {
@@ -57,11 +57,11 @@ const formatTimeAgo = (dateString: string) => {
     <div v-if="alertStore.loading && !alertStore.alerts.length">Loading alerts...</div>
     <div v-else-if="alertStore.error" class="text-destructive">{{ alertStore.error }}</div>
     <ul v-else class="space-y-4">
-      <li v-for="alert in alertStore.alerts" :key="alert.id" @click="handleAlertClick(alert.id)" class="p-4 border rounded-lg card hover:bg-secondary transition-colors duration-200 cursor-pointer">
+      <li v-for="alert in alertStore.alerts" :key="alert.uid" @click="handleAlertClick(alert.uid)" class="p-4 border rounded-lg card hover:bg-secondary transition-colors duration-200 cursor-pointer">
         <div class="flex justify-between items-start">
           <div>
             <div class="flex items-center gap-x-4 mb-2">
-              <span class="font-mono text-sm text-accent">{{ formatAlertId(alert.id) }}</span>
+              <span class="font-mono text-sm text-accent">{{ formatAlertId(alert.uid) }}</span>
               <span
                 class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full"
                 :class="statusColor(alert.status)"

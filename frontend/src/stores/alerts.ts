@@ -6,7 +6,7 @@ export type AlertSeverity = 'Critical' | 'High' | 'Medium' | 'Low'
 export type AlertStatus = 'New' | 'Acknowledged' | 'InProgress' | 'Resolved'
 
 export interface Alert {
-  id: number
+  uid: string
   title: string
   description: string
   severity: AlertSeverity
@@ -17,12 +17,12 @@ export interface Alert {
 
 export const useAlertStore = defineStore('alerts', () => {
   const alerts = ref<Alert[]>([])
-  const selectedAlertId = ref<number | null>(null)
+  const selectedAlertId = ref<string | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
 
   const selectedAlert = computed(() => {
-    return alerts.value.find(alert => alert.id === selectedAlertId.value) || null
+    return alerts.value.find(alert => alert.uid === selectedAlertId.value) || null
   })
 
   const fetchAlerts = async () => {
@@ -40,8 +40,8 @@ export const useAlertStore = defineStore('alerts', () => {
     }
   }
 
-  const fetchAlertById = async (id: number) => {
-    selectedAlertId.value = id
+  const fetchAlertById = async (uid: string) => {
+    selectedAlertId.value = uid
     if (alerts.value.length === 0) {
       await fetchAlerts()
     }

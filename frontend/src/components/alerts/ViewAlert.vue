@@ -10,8 +10,8 @@ const alertStore = useAlertStore()
 const route = useRoute()
 
 const fetchAlert = () => {
-  const alertId = Number(route.params.id)
-  if (!isNaN(alertId)) {
+  const alertId = route.params.id as string
+  if (alertId) {
     alertStore.fetchAlertById(alertId)
   }
 }
@@ -19,7 +19,7 @@ const fetchAlert = () => {
 onMounted(fetchAlert)
 watch(() => route.params.id, fetchAlert)
 
-const formatAlertId = (id: number) => `ALERT-${String(id).padStart(4, '0')}`
+const formatAlertId = (uid: string) => `ALERT-${uid.substring(0, 8).toUpperCase()}`
 
 const formatTimeAgo = (dateString: string) => {
   if (!dateString) return ''
@@ -80,7 +80,7 @@ const handleCreateCase = () => {
         </div>
       </div>
       <div class="flex items-center gap-x-4 mt-2 mb-1">
-        <span class="font-mono text-sm text-accent">{{ formatAlertId(alertStore.selectedAlert.id) }}</span>
+        <span class="font-mono text-sm text-accent">{{ formatAlertId(alertStore.selectedAlert.uid) }}</span>
          <span
            class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full"
            :class="statusColor(alertStore.selectedAlert.status)"

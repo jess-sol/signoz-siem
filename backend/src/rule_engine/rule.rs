@@ -30,9 +30,6 @@ impl From<RulesError> for RuleConstructionError {
 
 #[derive(Debug, Snafu)]
 pub enum RulesError {
-    #[snafu(display("Import failed: YAML content cannot be empty"))]
-    EmptyYaml,
-
     #[snafu(display("Import failed: Invalid YAML format: {source}"))]
     YamlParse { source: serde_yaml::Error },
 
@@ -110,24 +107,24 @@ impl RuleBuilder {
 
 pub fn from_yaml(body: &str) -> Result<Vec<RuleSpec>, RulesError> {
     if body.trim().is_empty() {
-        return Err(RulesError::EmptyYaml);
+        return Ok(vec![]);
     }
 
     let mut rules = Vec::new();
     for doc in serde_yaml::Deserializer::from_str(body) {
         let yaml_doc = serde_yaml::Value::deserialize(doc).context(YamlParseSnafu)?;
-        rules.push(yaml_doc);
+        if !yaml_doc.is_null() {
+            rules.push(yaml_doc);
+        }
     }
 
-    let rules_to_validate = if rules.len() == 1 && rules[0].is_sequence() {
-        rules[0].as_sequence().unwrap().clone()
-    } else {
-        rules
-    };
+    if rules.is_empty() {
+        return Ok(vec![]);
+    }
 
     let mut validated_rules = Vec::new();
 
-    for (i, rule_value) in rules_to_validate.iter().enumerate() {
+    for (i, rule_value) in rules.iter().enumerate() {
         let builder: RuleBuilder = RuleBuilder::from_yaml(rule_value.clone(), i + 1)?;
         validated_rules.push(builder.build(i + 1)?);
     }

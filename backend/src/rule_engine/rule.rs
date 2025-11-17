@@ -113,12 +113,16 @@ pub fn from_yaml(body: &str) -> Result<Vec<RuleSpec>, RulesError> {
         return Err(RulesError::EmptyYaml);
     }
 
-    let yaml_doc: serde_yaml::Value = serde_yaml::from_str(body).context(YamlParseSnafu)?;
+    let mut rules = Vec::new();
+    for doc in serde_yaml::Deserializer::from_str(body) {
+        let yaml_doc = serde_yaml::Value::deserialize(doc).context(YamlParseSnafu)?;
+        rules.push(yaml_doc);
+    }
 
-    let rules_to_validate = if yaml_doc.is_sequence() {
-        yaml_doc.as_sequence().unwrap().clone()
+    let rules_to_validate = if rules.len() == 1 && rules[0].is_sequence() {
+        rules[0].as_sequence().unwrap().clone()
     } else {
-        vec![yaml_doc]
+        rules
     };
 
     let mut validated_rules = Vec::new();

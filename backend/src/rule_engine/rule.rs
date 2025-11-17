@@ -1,7 +1,6 @@
 use crate::signoz::ClientError;
-use crate::signoz::models::v5_request::{
-    Aggregation, CompositeQuery, ExpressionAggregation, Filter, GroupBy, Query, QueryRangeV5Request,
-};
+use crate::signoz::models::RequestType;
+use crate::signoz::models::v5_request::{CompositeQuery, Filter, Query, QueryRangeV5Request};
 use chrono::Utc;
 use jsonschema::{Validator, draft202012};
 use lazy_static::lazy_static;
@@ -147,7 +146,7 @@ pub enum RuleCheckError {
 impl RuleSpec {
     pub async fn check(
         &self, signoz_client: &crate::signoz::Client,
-    ) -> Result<Vec<String>, RuleCheckError> {
+    ) -> Result<Vec<(String, i64)>, RuleCheckError> {
         let end = Utc::now();
         let start = end - chrono::Duration::minutes(5);
 
@@ -158,38 +157,19 @@ impl RuleSpec {
             .signal("logs".to_string())
             .filter(Filter { expression: filter_expression })
             .limit(100)
-            .group_by(vec![GroupBy { name: "host.name".to_string(), ..Default::default() }])
-            .aggregations(vec![Aggregation::Expression(ExpressionAggregation {
-                expression: "count()".to_string(),
-                alias: None,
-            })])
             .build();
 
         let composite_query = CompositeQuery { queries: vec![query] };
 
-        let request = QueryRangeV5Request::new(
-            start.timestamp_nanos_opt().unwrap_or_default(),
-            end.timestamp_nanos_opt().unwrap_or_default(),
-            composite_query,
-        );
-        let response = signoz_client.query_range_v5(&request).await.context(SignozQuerySnafu)?;
+        let request = QueryRangeV5Request::builder()
+            .start(start.timestamp_nanos_opt().unwrap_or_default())
+            .end(end.timestamp_nanos_opt().unwrap_or_default())
+            .request_type(RequestType::Raw)
+            .composite_query(composite_query)
+            .build();
 
-        if let Some(aggregations) = &response.data.results[0].aggregations
-            && !aggregations.is_empty()
-        {
-            return Ok(aggregations[0]
-                .series
-                .iter()
-                .filter_map(|s| {
-                    if s.values[0].value > 0.0 {
-                        s.labels.iter().find(|l| l.key.name == "host.name").map(|l| l.value.clone())
-                    } else {
-                        None
-                    }
-                })
-                .flatten()
-                .collect());
-        }
+        let response = signoz_client.query_range_v5(&request).await.context(SignozQuerySnafu)?;
+        let _results = response.data.raw("A").unwrap();
 
         Ok(vec![])
     }

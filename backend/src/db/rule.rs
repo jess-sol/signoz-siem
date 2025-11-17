@@ -24,7 +24,7 @@ pub struct Rule {
     pub updated_at: DateTime<Utc>,
     pub last_failure_at: Option<DateTime<Utc>>,
     pub last_checked_at: Option<DateTime<Utc>>,
-    pub is_firing: bool,
+
 }
 
 impl<'r> FromRow<'r, PgRow> for Rule {
@@ -46,7 +46,6 @@ impl<'r> FromRow<'r, PgRow> for Rule {
             updated_at: row.try_get("updated_at")?,
             last_failure_at: row.try_get("last_failure_at")?,
             last_checked_at: row.try_get("last_checked_at")?,
-            is_firing: row.try_get("is_firing")?,
         })
     }
 }
@@ -54,7 +53,6 @@ impl<'r> FromRow<'r, PgRow> for Rule {
 #[derive(Debug, Serialize, Deserialize, PartialEq, Clone, Type, Default)]
 pub struct UpdateRule {
     pub enabled: Option<bool>,
-    pub is_firing: Option<bool>,
     pub last_checked_at: Option<DateTime<Utc>>,
     pub last_failure_at: Option<DateTime<Utc>>,
 }
@@ -113,11 +111,6 @@ pub async fn partial_update(
     if let Some(enabled) = payload.enabled {
         builder.push(", enabled = ");
         builder.push_bind(enabled);
-    }
-
-    if let Some(is_firing) = payload.is_firing {
-        builder.push(", is_firing = ");
-        builder.push_bind(is_firing);
     }
 
     if let Some(last_checked_at) = payload.last_checked_at {

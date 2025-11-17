@@ -1,9 +1,18 @@
 use std::collections::HashMap;
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
 use super::RequestType;
+
+fn deserialize_null_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    T: Default + Deserialize<'de>,
+    D: Deserializer<'de>,
+{
+    let opt = Option::deserialize(deserializer)?;
+    Ok(opt.unwrap_or_default())
+}
 
 #[derive(Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -334,8 +343,8 @@ pub struct FunctionArg {
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct QueryRangeV5Response {
-    pub r#type: String,
-    pub data: TimeSeriesData,
+    #[serde(flatten)]
+    pub data: ResponseData,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub meta: Option<Meta>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -343,21 +352,61 @@ pub struct QueryRangeV5Response {
 }
 
 #[derive(Debug, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct TimeSeriesData {
-    pub results: Vec<QueryResult>,
+#[serde(tag = "type", content = "data", rename_all_fields = "camelCase")]
+pub enum ResponseData {
+    #[serde(rename = "time_series")]
+    TimeSeries {
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        results: Vec<TimeSeriesQueryResult>,
+    },
+    #[serde(rename = "raw")]
+    Raw {
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        results: Vec<RawQueryResult>,
+    },
+}
+
+impl ResponseData {
+    pub fn timeseries(&self, name: &str) -> Option<&TimeSeriesQueryResult> {
+        if let Self::TimeSeries { results } = self {
+            results.iter().find(|x| x.query_name == name)
+        } else {
+            None
+        }
+    }
+    pub fn raw(&self, name: &str) -> Option<&RawQueryResult> {
+        if let Self::Raw { results } = self {
+            results.iter().find(|x| x.query_name == name)
+        } else {
+            None
+        }
+    }
 }
 
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct QueryResult {
+pub struct RawQueryResult {
     pub query_name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next_cursor: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub aggregations: Option<Vec<AggregationResult>>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "deserialize_null_default"
+    )]
     pub rows: Vec<Row>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TimeSeriesQueryResult {
+    pub query_name: String,
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "deserialize_null_default"
+    )]
+    pub aggregations: Vec<AggregationResult>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -470,7 +519,7 @@ pub(crate) struct ErrorItem {
 }
 
 #[derive(Debug, Deserialize)]
-#[serde(untagged)]
+#[serde(tag = "status", rename_all = "lowercase")]
 pub(crate) enum ApiResponse<T> {
     Success(SuccessResponse<T>),
     Error(ErrorResponse),

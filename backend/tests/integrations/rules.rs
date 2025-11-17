@@ -12,5 +12,6 @@ async fn test_check_rule_integration(ctx: &mut TracingTestContext) {
     let rule = rules.first().unwrap();
 
     let result = rule.check(&ctx.signoz_client()).await.unwrap();
+    tracing::info!("result: {:?}", result);
     assert!(result.is_empty());
 }

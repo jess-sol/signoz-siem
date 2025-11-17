@@ -28,7 +28,7 @@ impl From<DbRule> for ApiRule {
             last_checked_at: db_rule.last_checked_at,
             created_at: db_rule.created_at,
             updated_at: db_rule.updated_at,
-            is_firing: db_rule.is_firing,
+            is_firing: false,
         }
     }
 }

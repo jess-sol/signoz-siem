@@ -133,8 +133,7 @@ async fn test_query_range_v5_logs_success(_ctx: &mut TracingTestContext) {
     assert!(result.is_ok(), "Failed to query log range from Signoz. Error: {:?}", result.err());
 
     let response = result.unwrap();
-    let first_result = &response.data.results[0];
-    let rows = &first_result.rows;
+    let rows = response.data.raw("A").unwrap().rows.as_slice();
     assert!(!rows.is_empty(), "Expected to find rows, but none were returned.");
 }
 

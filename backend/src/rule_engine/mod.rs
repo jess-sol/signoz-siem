@@ -6,11 +6,10 @@ use crate::{
     },
     signoz::Client as SignozClient,
 };
-use chrono::{DateTime, Utc};
 use sqlx::PgPool;
-use std::{collections::HashMap, time::Duration};
+use std::time::Duration;
 use tokio::time;
-use tracing::{error, info, instrument};
+use tracing::{debug, error, info, instrument, warn};
 
 pub mod rule;
 pub use rule::{RuleSpec, from_yaml, from_yaml_file};
@@ -54,8 +53,24 @@ async fn process_rule_check(db_pool: &PgPool, signoz_client: &SignozClient, db_r
     match db_rule.rule.check(signoz_client).await {
         Ok(triggers) => {
             for (timestamp, hostname) in triggers {
-                info!("Creating alert for host: {}", hostname);
+                let filter = db_alert::AlertFilter {
+                    hostname: Some(hostname.clone()),
+                    event_time: Some(timestamp),
+                };
+                match db_alert::get_all_filtered(&mut *transaction, filter).await {
+                    Ok(alerts) => {
+                        if !alerts.is_empty() {
+                            debug!("Alert already exists for host: {} at {}", hostname, timestamp);
+                            continue;
+                        }
+                    }
+                    Err(e) => {
+                        error!("Failed to check for existing alerts: {}", e);
+                        continue;
+                    }
+                }
 
+                info!("Creating alert for host: {}", hostname);
                 let create_alert = db_alert::CreateAlert {
                     rule_id: Some(db_rule.id),
                     title: db_rule.rule.rule_name.clone(),

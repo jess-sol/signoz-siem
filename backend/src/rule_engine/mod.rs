@@ -75,7 +75,7 @@ async fn process_rule_check(db_pool: &PgPool, signoz_client: &SignozClient, db_r
                     rule_id: Some(db_rule.id),
                     title: db_rule.rule.rule_name.clone(),
                     description: Some(db_rule.rule.rule_description.clone()),
-                    severity: AlertSeverity::High, // TODO: Map from rule
+                    severity: AlertSeverity::from(db_rule.rule.rule_severity.as_str()),
                     status: AlertStatus::New,
                     source: Some("rule_engine".to_string()),
                     hostname: Some(hostname),

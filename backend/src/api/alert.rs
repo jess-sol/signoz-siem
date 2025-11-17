@@ -13,6 +13,18 @@ pub enum AlertSeverity {
     Low,
 }
 
+impl From<&str> for AlertSeverity {
+    fn from(s: &str) -> Self {
+        match s.to_lowercase().as_str() {
+            "critical" => Self::Critical,
+            "high" => Self::High,
+            "medium" => Self::Medium,
+            "low" => Self::Low,
+            _ => Self::High, // Default value
+        }
+    }
+}
+
 #[derive(Debug, Serialize, Deserialize, Clone, Type, sqlx::Type, Default)]
 #[sqlx(type_name = "alert_status")]
 pub enum AlertStatus {

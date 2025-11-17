@@ -9,7 +9,7 @@ use crate::{
 use sqlx::PgPool;
 use std::time::Duration;
 use tokio::time;
-use tracing::{Instrument, error, info, info_span, instrument};
+use tracing::{error, info, instrument};
 
 pub mod rule;
 pub use rule::{RuleSpec, from_yaml, from_yaml_file};
@@ -28,11 +28,7 @@ async fn check_rules(db_pool: &PgPool, signoz_client: &SignozClient) {
     match db_rule::get_all(db_pool, true).await {
         Ok(rules) => {
             for db_rule in rules {
-                let span = info_span!("check_rule", rule = %db_rule.rule.rule_name);
-
-                process_rule_check(db_pool, signoz_client, db_rule)
-                    .instrument(span)
-                    .await
+                process_rule_check(db_pool, signoz_client, db_rule).await
             }
         }
         Err(e) => {
@@ -41,7 +37,7 @@ async fn check_rules(db_pool: &PgPool, signoz_client: &SignozClient) {
     }
 }
 
-#[instrument(skip_all)]
+#[instrument(skip_all, fields(rule = db_rule.rule.rule_name))]
 async fn process_rule_check(db_pool: &PgPool, signoz_client: &SignozClient, db_rule: Rule) {
     let mut transaction = match db_pool.begin().await {
         Ok(transaction) => transaction,

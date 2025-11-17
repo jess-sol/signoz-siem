@@ -1,7 +1,7 @@
 use crate::signoz::ClientError;
 use crate::signoz::models::RequestType;
 use crate::signoz::models::v5_request::{CompositeQuery, Filter, Query, QueryRangeV5Request};
-use chrono::Utc;
+use chrono::{DateTime, Utc};
 use jsonschema::{Validator, draft202012};
 use lazy_static::lazy_static;
 use serde::{Deserialize, Serialize};
@@ -11,6 +11,7 @@ use specta::Type;
 use std::fs::File;
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use tracing::info;
 
 #[derive(Debug, Snafu)]
 pub enum RuleConstructionError {
@@ -146,7 +147,7 @@ pub enum RuleCheckError {
 impl RuleSpec {
     pub async fn check(
         &self, signoz_client: &crate::signoz::Client,
-    ) -> Result<Vec<(String, i64)>, RuleCheckError> {
+    ) -> Result<Vec<(DateTime<Utc>, String)>, RuleCheckError> {
         let end = Utc::now();
         let start = end - chrono::Duration::minutes(5);
 
@@ -169,8 +170,26 @@ impl RuleSpec {
             .build();
 
         let response = signoz_client.query_range_v5(&request).await.context(SignozQuerySnafu)?;
-        let _results = response.data.raw("A").unwrap();
+        let results = response.data.raw("A").unwrap();
 
-        Ok(vec![])
+        let mut triggers = vec![];
+
+        for row in &results.rows {
+            let hostname = row
+                .data
+                .get("resources_string")
+                .unwrap_or_default()
+                .get("host.name")
+                .unwrap_or_default()
+                .as_str()
+                .unwrap_or_default()
+                .to_owned();
+            let ts = DateTime::parse_from_rfc3339(&row.timestamp).unwrap().with_timezone(&Utc);
+            triggers.push((ts, hostname));
+        }
+
+        info!("Triggers {:?}", triggers);
+
+        Ok(triggers)
     }
 }

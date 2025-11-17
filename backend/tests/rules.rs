@@ -1,7 +1,6 @@
 mod common;
 use backend::rule_engine::from_yaml_file;
 
-
 use std::path::Path;
 
 #[tokio::test]

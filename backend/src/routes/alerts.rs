@@ -1,7 +1,5 @@
-use crate::{
-    api, db::alert as db_alert, routes::AppState,
-};
-use axum::{extract::State, http::StatusCode, routing::get, Json, Router};
+use crate::{api, db::alert as db_alert, routes::AppState};
+use axum::{Json, Router, extract::State, http::StatusCode, routing::get};
 use tracing::error;
 
 pub fn create_route() -> Router<AppState> {
@@ -22,4 +20,3 @@ async fn get_all_alerts(
             StatusCode::INTERNAL_SERVER_ERROR
         })
 }
-

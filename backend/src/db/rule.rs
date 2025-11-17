@@ -24,7 +24,6 @@ pub struct Rule {
     pub updated_at: DateTime<Utc>,
     pub last_failure_at: Option<DateTime<Utc>>,
     pub last_checked_at: Option<DateTime<Utc>>,
-
 }
 
 impl<'r> FromRow<'r, PgRow> for Rule {

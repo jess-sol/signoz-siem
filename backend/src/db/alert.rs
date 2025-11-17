@@ -24,16 +24,15 @@ pub struct Alert {
     pub severity: AlertSeverity,
     pub status: AlertStatus,
     pub source: Option<String>,
+    pub hostname: Option<String>,
+    pub event_time: Option<DateTime<Utc>>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
     pub deleted_at: Option<DateTime<Utc>>,
 }
 
 pub async fn get_all(executor: impl PgExecutor<'_>) -> Result<Vec<Alert>> {
-    sqlx::query_as(r#"SELECT * FROM alerts"#)
-        .fetch_all(executor)
-        .await
-        .context(SqlxSnafu)
+    sqlx::query_as(r#"SELECT * FROM alerts"#).fetch_all(executor).await.context(SqlxSnafu)
 }
 
 #[derive(Debug, Default)]
@@ -44,13 +43,15 @@ pub struct CreateAlert {
     pub severity: AlertSeverity,
     pub status: AlertStatus,
     pub source: Option<String>,
+    pub hostname: Option<String>,
+    pub event_time: Option<DateTime<Utc>>,
 }
 
 pub async fn create(executor: impl PgExecutor<'_>, alert: CreateAlert) -> Result<Alert> {
     sqlx::query_as(
         r#"
-        INSERT INTO alerts (rule_id, title, description, severity, status, source)
-        VALUES ($1, $2, $3, $4, $5, $6)
+        INSERT INTO alerts (rule_id, title, description, severity, status, source, hostname, event_time)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
         RETURNING *
         "#,
     )
@@ -60,6 +61,8 @@ pub async fn create(executor: impl PgExecutor<'_>, alert: CreateAlert) -> Result
     .bind(alert.severity)
     .bind(alert.status)
     .bind(alert.source)
+    .bind(alert.hostname)
+    .bind(alert.event_time)
     .fetch_one(executor)
     .await
     .context(SqlxSnafu)

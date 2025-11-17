@@ -1,13 +1,16 @@
 use crate::{
+    api::alert::{AlertSeverity, AlertStatus},
     db::{
+        alert as db_alert,
         rule::{self as db_rule, Rule, UpdateRule},
     },
     signoz::Client as SignozClient,
 };
+use chrono::{DateTime, Utc};
 use sqlx::PgPool;
-use std::time::Duration;
+use std::{collections::HashMap, time::Duration};
 use tokio::time;
-use tracing::{error, instrument};
+use tracing::{error, info, instrument};
 
 pub mod rule;
 pub use rule::{RuleSpec, from_yaml, from_yaml_file};
@@ -48,9 +51,32 @@ async fn process_rule_check(db_pool: &PgPool, signoz_client: &SignozClient, db_r
     let mut payload =
         UpdateRule { last_checked_at: Some(chrono::Utc::now()), ..Default::default() };
 
-    if let Err(e) = db_rule.rule.check(signoz_client).await {
-        error!("Failed to check rule: {}", e);
-        payload.last_failure_at = Some(chrono::Utc::now());
+    match db_rule.rule.check(signoz_client).await {
+        Ok(triggers) => {
+            for (timestamp, hostname) in triggers {
+                info!("Creating alert for host: {}", hostname);
+
+                let create_alert = db_alert::CreateAlert {
+                    rule_id: Some(db_rule.id),
+                    title: db_rule.rule.rule_name.clone(),
+                    description: Some(db_rule.rule.rule_description.clone()),
+                    severity: AlertSeverity::High, // TODO: Map from rule
+                    status: AlertStatus::New,
+                    source: Some("rule_engine".to_string()),
+                    hostname: Some(hostname),
+                    event_time: Some(timestamp),
+                };
+
+                if let Err(e) = db_alert::create(&mut *transaction, create_alert).await {
+                    error!("Failed to create alert: {}", e);
+                    continue;
+                }
+            }
+        }
+        Err(e) => {
+            error!("Failed to check rule: {}", e);
+            payload.last_failure_at = Some(chrono::Utc::now());
+        }
     };
 
     if let Err(e) = crate::db::rule::partial_update(&mut *transaction, db_rule.uid, &payload).await

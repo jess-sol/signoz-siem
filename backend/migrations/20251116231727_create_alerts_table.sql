@@ -10,6 +10,8 @@ CREATE TABLE alerts (
     severity alert_severity NOT NULL,
     status alert_status NOT NULL,
     source VARCHAR(255),
+    hostname VARCHAR(255),
+    event_time TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     deleted_at TIMESTAMPTZ

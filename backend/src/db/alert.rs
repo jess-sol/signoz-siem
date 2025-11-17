@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use snafu::{ResultExt, Snafu};
-use sqlx::{FromRow, PgPool};
+use sqlx::{FromRow, PgExecutor};
 use uuid::Uuid;
 
 use crate::api::alert::{AlertSeverity, AlertStatus};
@@ -29,9 +29,9 @@ pub struct Alert {
     pub deleted_at: Option<DateTime<Utc>>,
 }
 
-pub async fn get_all(db_pool: &PgPool) -> Result<Vec<Alert>> {
+pub async fn get_all(executor: impl PgExecutor<'_>) -> Result<Vec<Alert>> {
     sqlx::query_as(r#"SELECT * FROM alerts"#)
-        .fetch_all(db_pool)
+        .fetch_all(executor)
         .await
         .context(SqlxSnafu)
 }
@@ -46,7 +46,7 @@ pub struct CreateAlert {
     pub source: Option<String>,
 }
 
-pub async fn create(db_pool: &PgPool, alert: CreateAlert) -> Result<Alert> {
+pub async fn create(executor: impl PgExecutor<'_>, alert: CreateAlert) -> Result<Alert> {
     sqlx::query_as(
         r#"
         INSERT INTO alerts (rule_id, title, description, severity, status, source)
@@ -60,7 +60,7 @@ pub async fn create(db_pool: &PgPool, alert: CreateAlert) -> Result<Alert> {
     .bind(alert.severity)
     .bind(alert.status)
     .bind(alert.source)
-    .fetch_one(db_pool)
+    .fetch_one(executor)
     .await
     .context(SqlxSnafu)
 }

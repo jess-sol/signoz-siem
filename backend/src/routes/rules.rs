@@ -28,7 +28,12 @@ pub fn create_router() -> Router<AppState> {
 }
 
 async fn get_rules(State(state): State<AppState>) -> Result<Json<Vec<ApiRule>>, StatusCode> {
-    db_rule::get_all(&state.db_pool, false)
+    let mut transaction = state.db_pool.begin().await.map_err(|e| {
+        error!("Failed to start transaction: {}", e);
+        StatusCode::INTERNAL_SERVER_ERROR
+    })?;
+
+    let result = db_rule::get_all(&mut *transaction, false)
         .await
         .map(|db_rules| {
             let rules = db_rules.into_iter().map(ApiRule::from).collect();
@@ -37,35 +42,66 @@ async fn get_rules(State(state): State<AppState>) -> Result<Json<Vec<ApiRule>>, 
         .map_err(|e| {
             error!("Failed to fetch rules: {}", e);
             StatusCode::INTERNAL_SERVER_ERROR
-        })
+        });
+
+    transaction.commit().await.map_err(|e| {
+        error!("Failed to commit transaction: {}", e);
+        StatusCode::INTERNAL_SERVER_ERROR
+    })?;
+
+    result
 }
 
 async fn enable_rule(
     State(state): State<AppState>, Path(id): Path<Uuid>,
 ) -> Result<Json<ApiRule>, StatusCode> {
+    let mut transaction = state.db_pool.begin().await.map_err(|e| {
+        error!("Failed to start transaction: {}", e);
+        StatusCode::INTERNAL_SERVER_ERROR
+    })?;
+
     let payload = UpdateRule { enabled: Some(true), ..Default::default() };
-    db_rule::partial_update(&state.db_pool, id, &payload)
+    let result = db_rule::partial_update(&mut *transaction, id, &payload)
         .await
         .map(ApiRule::from)
         .map(Json)
         .map_err(|e| {
             error!("Failed to enable rule: {}", e);
             StatusCode::INTERNAL_SERVER_ERROR
-        })
+        });
+
+    transaction.commit().await.map_err(|e| {
+        error!("Failed to commit transaction: {}", e);
+        StatusCode::INTERNAL_SERVER_ERROR
+    })?;
+
+    result
 }
 
 async fn disable_rule(
     State(state): State<AppState>, Path(id): Path<Uuid>,
 ) -> Result<Json<ApiRule>, StatusCode> {
+    let mut transaction = state.db_pool.begin().await.map_err(|e| {
+        error!("Failed to start transaction: {}", e);
+        StatusCode::INTERNAL_SERVER_ERROR
+    })?;
+
     let payload = UpdateRule { enabled: Some(false), ..Default::default() };
-    db_rule::partial_update(&state.db_pool, id, &payload)
+    let result = db_rule::partial_update(&mut *transaction, id, &payload)
         .await
         .map(ApiRule::from)
         .map(Json)
         .map_err(|e| {
             error!("Failed to disable rule: {}", e);
             StatusCode::INTERNAL_SERVER_ERROR
-        })
+        });
+
+    transaction.commit().await.map_err(|e| {
+        error!("Failed to commit transaction: {}", e);
+        StatusCode::INTERNAL_SERVER_ERROR
+    })?;
+
+    result
 }
 
 async fn import_rules(
@@ -96,7 +132,7 @@ async fn import_rules(
     };
 
     for rule in rules {
-        if let Err(e) = db_rule::create(&mut transaction, true, rule).await {
+        if let Err(e) = db_rule::create(&mut *transaction, true, rule).await {
             tracing::error!("Failed to create rule: {}", e);
             if let Err(rollback_err) = transaction.rollback().await {
                 tracing::error!("Failed to rollback transaction: {}", rollback_err);

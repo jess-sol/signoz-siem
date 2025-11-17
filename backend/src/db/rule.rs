@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::postgres::PgRow;
-use sqlx::{FromRow, Postgres, Row, Transaction};
+use sqlx::{FromRow, PgExecutor, Postgres, Row};
 use uuid::Uuid;
 
 use crate::rule_engine::RuleSpec;
@@ -61,7 +61,7 @@ pub struct UpdateRule {
 
 #[allow(clippy::too_many_arguments)]
 pub async fn create(
-    transaction: &mut Transaction<'_, Postgres>, enabled: bool, rule: RuleSpec,
+    executor: impl PgExecutor<'_>, enabled: bool, rule: RuleSpec,
 ) -> Result<Rule, sqlx::Error> {
     sqlx::query_as::<_, Rule>(
         r#"
@@ -81,26 +81,31 @@ pub async fn create(
     .bind(&rule.mitre)
     .bind(&rule.integration)
     .bind(sqlx::types::Json(rule.clone()))
-    .fetch_one(&mut **transaction)
+    .fetch_one(executor)
     .await
 }
 
-pub async fn get_all(pool: &sqlx::PgPool, enabled_only: bool) -> Result<Vec<Rule>, sqlx::Error> {
+pub async fn get_all(
+    executor: impl PgExecutor<'_>, enabled_only: bool,
+) -> Result<Vec<Rule>, sqlx::Error> {
     let mut builder: sqlx::QueryBuilder<Postgres> = sqlx::QueryBuilder::new("SELECT * FROM rules");
 
     if enabled_only {
         builder.push(" WHERE enabled = true");
     }
 
-    builder.build_query_as().fetch_all(pool).await
+    builder.build_query_as().fetch_all(executor).await
 }
 
-pub async fn get(pool: &sqlx::PgPool, id: Uuid) -> Result<Rule, sqlx::Error> {
-    sqlx::query_as::<_, Rule>("SELECT * FROM rules WHERE uid = $1").bind(id).fetch_one(pool).await
+pub async fn get(executor: impl PgExecutor<'_>, id: Uuid) -> Result<Rule, sqlx::Error> {
+    sqlx::query_as::<_, Rule>("SELECT * FROM rules WHERE uid = $1")
+        .bind(id)
+        .fetch_one(executor)
+        .await
 }
 
 pub async fn partial_update(
-    pool: &sqlx::PgPool, uid: Uuid, payload: &UpdateRule,
+    executor: impl PgExecutor<'_>, uid: Uuid, payload: &UpdateRule,
 ) -> Result<Rule, sqlx::Error> {
     let mut builder: sqlx::QueryBuilder<Postgres> =
         sqlx::QueryBuilder::new("UPDATE rules SET updated_at = NOW()");
@@ -129,5 +134,5 @@ pub async fn partial_update(
     builder.push_bind(uid);
     builder.push(" RETURNING *");
 
-    builder.build_query_as().fetch_one(pool).await
+    builder.build_query_as().fetch_one(executor).await
 }

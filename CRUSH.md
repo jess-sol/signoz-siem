@@ -1,118 +1,149 @@
-# CRUSH Application Specification
+# CRUSH Guide: Signoz SIEM
 
-# Using skaffold
+This guide provides instructions for AI agents to effectively work within the Signoz SIEM repository.
 
-- Assume `skaffold dev` is running.
-- Don't try to run `cargo run serve`, instead run cargo check or connect to backend at `http://localhost:3000`.
-- Access logs for backend using `kubectl --context kind-kind logs deployment/backend`.
-- Access logs for frontend using `kubectl --context kind-kind logs deployment/frontend`.
-- Don't try to run `npm run dev`, instead run `npm build` or connect to frontend using `http://localhost:5173`.
+## Project Overview
 
+This project is a SIEM (Security Information and Event Management) application integrated with Signoz. It consists of:
 
-This document outlines the specification for a backend Rust application and a frontend Vue.js application.
+-   A **Rust backend** using the Axum framework, PostgreSQL, and `sqlx`.
+-   A **Vue.js frontend** using Vite, Pinia, and Tailwind CSS.
+-   **Skaffold** for managing the local development environment on Kubernetes (via `kind`).
 
-## Backend Rust Application
+## Getting Started
 
-IMPORTANT: Before using a version, ALWAYS check if it's the latest by searching (`cargo search`). If unsure, use placeholder instead of version.
+### Prerequisites
 
-### Core Technologies
-- **Web Framework**: Axum/Tower for building a REST API.
-- **Database**: PostgreSQL for data storage.
-- **Database Interface**: `sqlx` for asynchronous, compile-time checked SQL queries.
+-   [Docker](https://docs.docker.com/get-docker/)
+-   [kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl/)
+-   [kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation)
+-   [skaffold](https://skaffold.dev/docs/install/)
 
-### Features
-1.  **REST API**:
-    *   Endpoints for managing "cases".
-        *   `GET /api/cases` - List all cases.
-        *   `GET /api/cases/:id` - Get a single case.
-        *   `POST /api/cases` - Create a new case (should be triggered by Signoz alerts).
-        *   `PUT /api/cases/:id` - Update a case (e.g., change status, add notes).
-        *   `DELETE /api/cases/:id` - Delete a case.
-    *   Endpoints for managing "rules".
-        *   `GET /api/rules` - List all rules.
-        *   `GET /api/rules/:id` - Get a single rule.
-        *   `POST /api/rules` - Create a new rule.
-        *   `PUT /api/rules/:id` - Update a rule.
-        *   `DELETE /api/rules/:id` - Delete a rule.
-    *   Endpoints for managing "alerts".
-        *   `POST /api/alerts` - Create a new alert (webhook from Signoz).
+### Setup & Running
 
-2.  **Database Schema**:
-    *   `users` table (id, username, password_hash, created_at).
-    *   `cases` table (id, title, description, status, created_at, updated_at).
-    *   `rules` table (id, title, description, query, enabled, created_at, updated_at).
+1.  **Create a local Kubernetes cluster with `kind`:**
+    ```sh
+    kind create cluster
+    ```
 
-3.  **Signoz Integration**:
-    *   A `signoz` module to interact with a Signoz instance.
-    *   The SDK should handle authentication with Signoz.
-    *   It provides functions to query for anomalous alerts and other relevant data for the dashboard.
-    *   A webhook handler at `/api/alerts` to receive alerts from Signoz and create cases.
+2.  **Deploy the application using `skaffold`:**
+    ```sh
+    skaffold dev
+    ```
 
-## Frontend Vue.js Application
+This command will build the Docker images, deploy the Kubernetes manifests, and start the development environment with live reloading.
 
-### Core Technologies
-- **Framework**: Vue.js (latest stable version).
-- **Styling**: Tailwind CSS with a shadcn/ui-inspired theme.
-- **UI Components**: A custom-built library of reusable Vue components.
-- **Iconography**: `lucide-vue-next` for icons.
-- **Routing**: Vue Router.
-- **State Management**: Pinia.
+### Accessing Services
 
-### Design System & Theming
-The frontend will be built using a comprehensive design system inspired by the `lovable` project. All colors, spacing, and components should adhere to these standards.
+-   **Frontend**: `http://localhost:5173`
+-   **Backend**: `http://localhost:3000`
+-   **PostgreSQL**: `psql -h localhost -U postgres postgres`
 
-- **Theme**: Dark theme by default.
-- **Colors**: Defined via HSL variables in a global CSS file and exposed as semantic names in `tailwind.config.js`.
-  - `--background`: `210 30% 8%` (Primary app background)
-  - `--foreground`: `210 20% 92%` (Primary text color)
-  - `--card`: `210 25% 12%` (Card background)
-  - `--primary`: `335 55% 65%` (Accent color for buttons, links, highlights)
-  - `--secondary`: `210 20% 18%` (Secondary elements)
-  - `--muted-foreground`: `210 15% 60%` (Subtle text, placeholders)
-  - `--destructive`: `0 70% 55%` (Error states, delete buttons)
-  - `--warning`: `35 90% 60%` (Warning indicators)
-  - `--success`: `145 65% 50%` (Success states)
-  - `--border`: `210 20% 20%` (Borders for cards, inputs)
-- **Border Radius**: A consistent border radius (`--radius: 0.375rem`) will be used for all elements like cards, buttons, and inputs.
-- **Animations**: Subtle animations for components like accordions will be used.
+### Viewing Logs
 
-### Application Layout
-The application will use a consistent two-part layout:
-1.  **Sidebar (`AppSidebar.vue`)**:
-    *   A fixed vertical navigation bar on the left.
-    *   Contains links to all main pages (Dashboard, Cases, Alerts, Rules).
-    *   Uses `lucide-vue-next` icons for navigation links.
-    *   Has its own color scheme (`sidebar-background`, `sidebar-foreground`, etc.).
-2.  **Main Content Area**:
-    *   A header that displays the current page title.
-    *   A main content view where the routed page component is rendered.
+-   **Frontend Logs**: `kubectl --context kind-kind logs deployment/frontend`
+-   **Backend Logs**: `kubectl --context kind-kind logs deployment/backend`
 
-### UI Component Library (`src/components/ui`)
-A set of generic, reusable components must be created to ensure consistency. These components will be styled using Tailwind CSS and form the building blocks of all pages.
-- `Button.vue`: For all interactive actions.
-- `Card.vue`: The base component for all content containers, using named slots for header, content, and footer.
-- `Table.vue`: For displaying tabular data.
-- `Badge.vue`: For displaying status indicators.
-- `Input.vue`: For form fields.
-- `Alert.vue`: For displaying important messages.
-- And other components as needed, based on the `lovable/src/components/ui` directory.
+## Development Workflow
 
-### Key Pages & Features
-1.  **Dashboard (`DashboardView.vue`)**:
-    *   The main landing page.
-    *   Displays a high-level overview of security metrics using `StatCard` components.
-    *   Features charts and graphs for visualizing event data over time.
-    *   The layout should be a grid of cards, similar to `lovable/src/pages/Dashboard.tsx`.
+This repository uses a "skaffold-first" approach. Do not run the frontend or backend services directly with `npm run dev` or `cargo run serve`. Skaffold handles the entire development lifecycle.
 
-2.  **Case Management (`CasesView.vue`)**:
-    *   Displays a list of security cases in a table.
-    *   The table should be built using the `Table.vue` component.
-    *   Users can click on a case to view its details.
+## Backend Development (Rust)
 
-3.  **Alerts (`AlertsView.vue`)**:
-    *   Displays a list of active and recent alerts, also in a table.
-    *   Should include filtering and sorting capabilities.
+The backend code is located in the `backend/` directory.
 
-4.  **Rules (`RulesView.vue`)**:
-    *   Displays a list of detection rules.
-    *   Allows users to view rule details.
+### Code Structure
+
+-   `src/main.rs`: Entry point, defines CLI commands and starts the server.
+-   `src/api/`: Contains the Axum route handlers.
+-   `src/rule_engine/`: Contains the logic for the SIEM rule engine.
+-   `src/signoz/`: Contains the client for interacting with the Signoz API.
+-   `migrations/`: Contains `sqlx` database migrations.
+
+### Commands
+
+All `cargo` commands should be run from within the `backend/` directory.
+
+-   **Check for errors**:
+    ```sh
+    cargo check
+    ```
+-   **Run unit tests**:
+    ```sh
+    cargo test
+    ```
+-   **Run all tests (including integration)**:
+    ```sh
+    cargo test --features integration
+    ```
+-   **Linting**:
+    ```sh
+    cargo clippy
+    ```
+-   **Formatting**:
+    ```sh
+    cargo fmt
+    ```
+-   **Fix code**:
+    ```sh
+    cargo fix
+    ```
+
+### Database Migrations
+
+-   **Create a new migration**:
+    ```sh
+    sqlx migrate add -r <migration_name>
+    ```
+    Note: The `-r` flag is required for reversible migrations.
+    Warning: This must be run within the backend directory.
+
+### API and Type Generation
+
+The backend defines API types that are shared with the frontend. After making changes to these types in the backend, you must regenerate the TypeScript types.
+
+-   **Export TypeScript types**:
+    ```sh
+    cargo run -- export-types
+    ```
+    This will update `frontend/src/types/generated.ts`. **NEVER** edit this file manually.
+
+### Logging
+
+Use the `tracing` macros (`info!`, `warn!`, `error!`) for logging. Avoid using `println!` or `eprintln!`.
+
+## Frontend Development (Vue.js)
+
+The frontend code is located in the `frontend/` directory.
+
+### Code Structure
+
+-   `src/main.ts`: Entry point for the Vue application.
+-   `src/App.vue`: The root Vue component.
+-   `src/router/`: Contains the Vue Router configuration.
+-   `src/stores/`: Contains the Pinia state management stores.
+-   `src/views/`: Contains the top-level page components.
+-   `src/components/`: Contains reusable UI components.
+    -   `src/components/ui/`: Generic, reusable components (Button, Card, etc.).
+    -   `src/components/home/`: Components specific to the dashboard.
+-   `src/types/generated.ts`: TypeScript types generated from the backend. **Do not edit this file.**
+
+### Commands
+
+All `npm` commands should be run from within the `frontend/` directory.
+
+-   **Build for production**:
+    ```sh
+    npm run build
+    ```
+
+### Styling
+
+The frontend uses Tailwind CSS for styling. Utility classes should be used whenever possible. The design system is inspired by `shadcn/ui`.
+
+## Important Gotchas
+
+-   **DO NOT** run `cargo run serve` or `npm run dev`. Use `skaffold dev`.
+-   **NEVER** edit `frontend/src/types/generated.ts` manually. Regenerate it from the backend using `cargo run -- export-types`.
+-   Always run database migrations after pulling changes that might affect the schema.
+-   Always practice TDD: Test-driven Development. Always start with a test and stubbed out functions, then write the functions.

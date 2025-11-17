@@ -280,12 +280,19 @@ impl Default for Filter {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GroupBy {
+    /// Field name to group by
     pub name: String,
-    pub field_data_type: String,
-    pub field_context: String,
+
+    /// May be one of: string, int64, float64, bool, array(string), array(int64), array(float64), array(bool)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub field_data_type: Option<String>,
+
+    /// May be one of: resource, attribute, scope, span, log
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub field_context: Option<String>,
 }
 
 #[derive(Debug, Serialize)]

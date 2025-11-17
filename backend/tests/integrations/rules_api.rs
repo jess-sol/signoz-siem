@@ -81,7 +81,7 @@ async fn test_import_rules_empty_yaml(ctx: &mut TracingTestContext) {
     let body: Value = response.json();
     assert_eq!(body["success"], false, "Success field should be false for empty import");
     assert_eq!(
-        body["message"], "Import failed: YAML content cannot be empty.",
+        body["message"], "Import failed: YAML content cannot be empty",
         "Message should indicate empty content"
     );
 }

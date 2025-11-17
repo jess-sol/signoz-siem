@@ -83,8 +83,8 @@ async fn test_query_range_v5_success(_ctx: &mut TracingTestContext) {
         .filter(Filter { expression: r#"service.name = "frontend""#.to_string() })
         .group_by(vec![GroupBy {
             name: "service.name".to_string(),
-            field_data_type: "string".to_string(),
-            field_context: "resource".to_string(),
+            field_data_type: Some("string".to_string()),
+            field_context: Some("resource".to_string()),
         }])
         .limit(10)
         .build();

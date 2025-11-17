@@ -1,6 +1,6 @@
 use crate::signoz::ClientError;
 use crate::signoz::models::v5_request::{
-    Aggregation, CompositeQuery, ExpressionAggregation, Filter, Query, QueryRangeV5Request,
+    Aggregation, CompositeQuery, ExpressionAggregation, Filter, GroupBy, Query, QueryRangeV5Request,
 };
 use chrono::Utc;
 use jsonschema::{Validator, draft202012};
@@ -57,7 +57,6 @@ lazy_static! {
 
 #[derive(Debug, Serialize, Deserialize, PartialEq, Clone, Type, Default)]
 pub struct RuleSpec {
-    pub enabled: bool,
     pub rule_description: String,
     pub rule_name: String,
     pub rule_type: String,
@@ -148,7 +147,7 @@ pub enum RuleCheckError {
 impl RuleSpec {
     pub async fn check(
         &self, signoz_client: &crate::signoz::Client,
-    ) -> Result<bool, RuleCheckError> {
+    ) -> Result<Vec<String>, RuleCheckError> {
         let end = Utc::now();
         let start = end - chrono::Duration::minutes(5);
 
@@ -158,7 +157,8 @@ impl RuleSpec {
             .name("A".to_string())
             .signal("logs".to_string())
             .filter(Filter { expression: filter_expression })
-            .limit(1)
+            .limit(100)
+            .group_by(vec![GroupBy { name: "host.name".to_string(), ..Default::default() }])
             .aggregations(vec![Aggregation::Expression(ExpressionAggregation {
                 expression: "count()".to_string(),
                 alias: None,
@@ -176,11 +176,21 @@ impl RuleSpec {
 
         if let Some(aggregations) = &response.data.results[0].aggregations
             && !aggregations.is_empty()
-            && !aggregations[0].series.is_empty()
         {
-            return Ok(aggregations[0].series[0].values[0].value > 0.0);
+            return Ok(aggregations[0]
+                .series
+                .iter()
+                .filter_map(|s| {
+                    if s.values[0].value > 0.0 {
+                        s.labels.iter().find(|l| l.key.name == "host.name").map(|l| l.value.clone())
+                    } else {
+                        None
+                    }
+                })
+                .flatten()
+                .collect());
         }
 
-        Ok(false)
+        Ok(vec![])
     }
 }
